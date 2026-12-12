@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-workplace"
+version = "0.1.0"
+description = "A filesystem-first workplace for persistent agent employees"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["PyYAML>=6.0,<7"]
+
+[project.scripts]
+workplace = "agentic_workplace.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

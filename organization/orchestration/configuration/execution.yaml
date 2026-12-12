@@ -1,0 +1,22 @@
+schema_version: 1
+# No live provider is selected implicitly. Choose a named profile explicitly or
+# set an organization/employee/task default after configuring its model and key.
+default_profile: null
+employee_profiles: {}
+profiles:
+  openai:
+    provider: openai
+    model_env: WORKPLACE_OPENAI_MODEL
+    api_key_env: OPENAI_API_KEY
+  anthropic:
+    provider: anthropic
+    model_env: WORKPLACE_ANTHROPIC_MODEL
+    api_key_env: ANTHROPIC_API_KEY
+limits:
+  max_model_calls: 8
+  max_tool_calls: 40
+  max_output_tokens: 2048
+  max_request_bytes: 128000
+  max_file_bytes: 16000
+  max_seconds: 300
+  request_timeout_seconds: 60

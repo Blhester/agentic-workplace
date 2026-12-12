@@ -1,0 +1,15 @@
+schema_version: 1
+id: TASK-002
+project: workplace-pilot
+title: Prepare pilot retrospective and next-project recommendation
+owner: emp-0001
+priority: normal
+dependencies: [TASK-001]
+contracts: []
+allowed_write_paths: [planning/retrospective/**]
+deliverables: [planning/retrospective/recommendation.md]
+acceptance_criteria:
+  - The retrospective distinguishes measured results from assumptions.
+  - The next recommendation names remaining runtime limitations.
+reviewers: [owner]
+tags: [planning, retrospective]

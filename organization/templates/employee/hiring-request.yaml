@@ -1,0 +1,18 @@
+schema_version: 1
+request_id: HIRE-REPLACE
+requested_by: emp-0001
+proposed_role: REPLACE
+department: REPLACE
+justification:
+  capability_gap: REPLACE_WITH_SPECIFIC_GAP
+  existing_employees_evaluated: []
+  cross_training_viable: false
+  cross_training_explanation: REPLACE
+  contractor_considered: true
+  contractor_explanation: REPLACE
+  recurring_need: false
+initial_responsibilities: []
+expected_future_responsibilities: []
+employment_type: permanent
+status: pending_approval
+approval: null

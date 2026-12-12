@@ -1,0 +1,4 @@
+interface:
+  display_name: "Organization"
+  short_description: "Start and develop projects with your organization"
+  default_prompt: "Use $org to have Oliver start and coordinate a project from my brief."

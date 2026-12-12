@@ -1,0 +1,13 @@
+schema_version: 1
+id: workplace-pilot
+name: Workplace planning pilot
+objective: Validate the organization's planning and review process before dispatching real product work.
+source_repository: null
+team: [emp-0001]
+ownership:
+  - component: pilot-planning
+    owner: emp-0001
+    paths: [planning/**]
+acceptance_criteria:
+  - A small project has explicit requirements, ownership and a dependency graph.
+  - The owner has reviewed the planning deliverables and validation evidence.

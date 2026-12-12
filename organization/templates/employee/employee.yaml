@@ -1,0 +1,25 @@
+schema_version: 1
+id: emp-REPLACE
+name: REPLACE
+role: REPLACE
+department: REPLACE
+status: active
+reports_to: emp-0001
+employment:
+  type: permanent
+  hired_for: REPLACE
+  hiring_reason: REPLACE_WITH_OWNER_APPROVED_JUSTIFICATION
+specializations: []
+capabilities: []
+permissions:
+  can_hire: false
+  can_delegate: false
+  can_modify_own_identity: true
+  can_modify_own_learnings: true
+  can_propose_company_policies: true
+  can_approve_company_policies: false
+capacity:
+  max_concurrent_assignments: 1
+runtime:
+  execution_profile: null
+  preferred_reasoning_effort: high

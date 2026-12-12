@@ -1,0 +1,15 @@
+schema_version: 1
+id: TASK-001
+project: workplace-pilot
+title: Define pilot ownership and dependencies
+owner: emp-0001
+priority: high
+dependencies: []
+contracts: []
+allowed_write_paths: [planning/initial/**]
+deliverables: [planning/initial/plan.md]
+acceptance_criteria:
+  - Each proposed component has an accountable owner.
+  - Dependencies and unresolved staffing needs are explicit.
+reviewers: [owner]
+tags: [planning, ownership, dependencies]

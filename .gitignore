@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.coverage
+.pytest_cache/
+**/orchestration/runtime/*
+!**/orchestration/runtime/.gitkeep
+**/employees/*/state/*
+!**/employees/*/state/.gitkeep
+.env
+.env.*
+!.env.example

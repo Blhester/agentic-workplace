@@ -1,0 +1,7 @@
+schema_version: 1
+max_active_sessions: 4
+context:
+  max_bytes: 24000
+  recall_max_bytes: 6000
+  max_results: 5
+  mandatory_memories: []

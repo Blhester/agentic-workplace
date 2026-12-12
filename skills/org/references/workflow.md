@@ -1,0 +1,172 @@
+# Organization operations
+
+Run commands through `python <skill>/scripts/org.py ...`. Paths below refer to
+the organization resolved by that helper, not the host chat's current directory.
+Inspect the returned absolute paths; never construct sensitive state with raw SQL.
+
+## Intake and planning
+
+Write the user's brief to `<organization>/workplace/proposals/<project>-brief.yaml`:
+
+```yaml
+id: habit-tracker
+name: Habit tracker
+objective: Build a local habit tracker with a weekly progress view.
+source_repository: null
+requirements:
+  - Track habits and daily completion.
+constraints:
+  - Keep user data local.
+acceptance_criteria:
+  - A user can create a habit and record daily completion.
+  - Weekly progress survives an application restart.
+```
+
+This is an illustrative brief; use the user's actual scope. Source repository
+may remain unset during planning. Resolve an explicitly selected product repo
+to its local absolute path before starting development.
+
+```text
+project-start --file ABSOLUTE_BRIEF_PATH
+claim --project PROJECT --task PLAN-001 --employee emp-0001
+context --session SESSION
+```
+
+The planning workspace is `<organization>/projects/PROJECT`, with allowed writes
+under `planning/`. It is not a source worktree. `project-start` is recoverable:
+the same brief/ID reuses the same project/task; a different brief under that ID
+is rejected. Claim separately, so an already busy Planner is not interrupted.
+Inspect `status` to reuse an active session or `resume` a suspended session.
+
+Write the resulting plan to the returned `planning/plan.yaml` path:
+
+```yaml
+schema_version: 1
+project: habit-tracker
+requirements: |
+  # Requirements
+  State the agreed behavior, acceptance criteria, constraints and open questions.
+roadmap: |
+  # Roadmap
+  Describe milestones, integration and validation, including any staffing gaps.
+team: [emp-0001]
+ownership:
+  - component: discovery
+    owner: emp-0001
+    paths: [docs/discovery/**]
+contracts: {}
+staffing_proposals: []
+tasks:
+  - schema_version: 1
+    id: TASK-001
+    project: habit-tracker
+    title: Document the data model and acceptance examples
+    owner: emp-0001
+    dependencies: [PLAN-001]
+    contracts: []
+    allowed_write_paths: [docs/discovery/**]
+    deliverables: [docs/discovery/data-model.md]
+    acceptance_criteria:
+      - Persistence and restart behavior have concrete examples.
+    reviewers: [owner]
+    tags: [design, persistence]
+```
+
+Choose actual work and existing staff; do not copy this example as a completed
+plan. `ownership` describes source-repository paths. The runtime separately
+retains Oliver's `planning/**` coordination ownership. Each task must depend on
+`PLAN-001`; additional dependencies may reference other tasks in the plan. Input
+order is arbitrary; the importer validates and orders the DAG. Use concrete
+worktree-relative deliverables. Every task needs an independent reviewer.
+
+`contracts` maps versioned Markdown paths to text, for example
+`equipment-v1.md: | ...`. Task contract references use those same paths.
+Existing different contract contents must use a new version/path. A staffing
+proposal is `{role: Software Engineer, justification: ...}`; include alternatives,
+recurring demand, initial work, and cost considerations as useful additional
+fields. Unapproved people must not appear in runtime team/task ownership. Scope
+the initial executable tasks to current staff, or obtain the staffing approval
+and hire before finalizing the plan.
+
+```text
+plan-check --project PROJECT
+plan-submit --project PROJECT --session SESSION
+```
+
+Show the saved plan to the owner. If they accept it, save their actual acceptance
+as review evidence and run:
+
+```text
+review --project PROJECT --task PLAN-001 --reviewer owner --decision accept --evidence-file ACTUAL_OWNER_REVIEW
+plan-apply --project PROJECT
+ready
+```
+
+`plan-submit` binds submission to the plan fingerprint. `plan-apply` requires
+acceptance of that exact submission, then atomically imports team, ownership,
+and tasks into SQLite. Repeating the identical apply repairs exported views
+without duplicating tasks. A changed accepted plan is rejected. If the owner asks
+to revise an accepted plan before applying it, use
+`plan-revise --project PROJECT --reason OWNER_REQUEST`, claim a new planning
+session, revise, and submit again. An already applied plan cannot be reopened
+through this command. For rejected
+work, record the owner's rejection, claim a new planning session, revise, and
+resubmit. Do not fabricate a review because a definition check passed.
+
+## Approved hiring
+
+Read `<organization>/company/policies/hiring.md`. Evaluate current capacity,
+cross-training, and temporary assistance before proposing a permanent position.
+Prepare a request and a complete employee candidate home at
+`workplace/hiring-requests/REQUEST/candidate/`, using `templates/employee/`.
+Fill employee metadata, role-specific `AGENTS.md`, bounded `identity/CORE.md`,
+and the three personal indexes. Do not invent experience or acquired skills.
+Use a new immutable ID and show role, responsibilities, permissions, and why
+the position is justified.
+
+```text
+employee-check --candidate ABSOLUTE_CANDIDATE_EMPLOYEE_YAML
+```
+
+After explicit owner approval, write the approval YAML with `approved_by: owner`,
+`decision: approve`, the returned `candidate_sha256`, and `evidence` recording
+the actual approval. This is a trusted local approval record, not authentication
+or a cryptographic signature from the user. Do not grant yourself approval.
+
+```text
+employee-hire --candidate ABSOLUTE_CANDIDATE_EMPLOYEE_YAML --approval-file ACTUAL_APPROVAL_YAML
+```
+
+The fingerprint covers all candidate files; changing a candidate invalidates
+approval. Employee IDs cannot be reused. Hiring records membership in SQLite
+and preserves the approval; the founding bootstrap manifest is not edited.
+
+## Development and recovery
+
+Use `task-show --project PROJECT --task TASK`, `claim`, and `context` before
+implementation. For an API employee, select a configured profile and invoke
+`execute --session SESSION --repository LOCAL_SOURCE_REPOSITORY` as described
+in the bound repository's `docs/execution.md`.
+
+For host development, use a Git worktree and record its absolute path in the
+checkpoint. If no worktree exists, create a task-specific branch/worktree from
+the chosen committed source state with the available Git tools. Preserve any
+existing source changes. Inspect source `AGENTS.md` instructions inside it and
+work within `allowed_write_paths`. Use suitable host skills/tools and run real
+validation; API employees do not automatically inherit host skills or tools.
+
+```text
+checkpoint --session SESSION --file CHECKPOINT
+submit --session SESSION --evidence-file VALIDATION_EVIDENCE
+task-show --project PROJECT --task TASK
+```
+
+Use an independent reviewer when available. The owner may accept a task using
+`review` with their actual review evidence. Self-evaluation by the task's employee
+is not independent acceptance. Accepted dependencies release subsequent tasks.
+
+If unfinished, checkpoint then `suspend --session SESSION`. Resume the latest
+suspended ID and use its returned new ID. `status` and `task-show` provide progress.
+Recovery of a crashed API process uses `execution-show` and `execution-recover`
+only after the old process has stopped. Never resume two runners against the
+same task worktree.

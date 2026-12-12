@@ -1,0 +1,16 @@
+schema_version: 1
+id: TASK-REPLACE
+project: replace-project
+title: REPLACE
+owner: emp-0001
+priority: normal
+dependencies: []
+contracts: []
+allowed_write_paths: [planning/**]
+deliverables: [planning/REPLACE.md]
+acceptance_criteria:
+  - REPLACE_WITH_OBSERVABLE_CRITERION
+reviewers: [owner]
+tags: []
+execution:
+  profile: null

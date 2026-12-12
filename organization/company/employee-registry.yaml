@@ -1,0 +1,5 @@
+schema_version: 1
+purpose: bootstrap-membership
+employees:
+  - id: emp-0001
+    definition: employees/emp-0001-oliver/employee.yaml

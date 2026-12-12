@@ -1,0 +1,12 @@
+schema_version: 1
+id: replace-project
+name: REPLACE
+objective: REPLACE_WITH_OWNER_OBJECTIVE
+source_repository: null
+team: [emp-0001]
+ownership:
+  - component: planning
+    owner: emp-0001
+    paths: [planning/**]
+acceptance_criteria:
+  - REPLACE_WITH_OBSERVABLE_ACCEPTANCE_CRITERION
