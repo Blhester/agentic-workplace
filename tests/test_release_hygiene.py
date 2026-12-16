@@ -1,4 +1,5 @@
 """Exercise public-template exclusions and local configuration in isolation."""
+import os
 import shutil
 import subprocess
 import tempfile
@@ -42,12 +43,18 @@ class ReleaseHygieneTests(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            subprocess.run(['git', 'init', '-q', str(root)], check=True, capture_output=True)
+            # A user's Git configuration or inherited GIT_DIR must not affect
+            # this independent, disposable repository.
+            env = {key: value for key, value in os.environ.items() if not key.startswith('GIT_')}
+            env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull, GIT_TERMINAL_PROMPT='0')
+            init = subprocess.run(['git', 'init', '-q'], cwd=root, env=env, capture_output=True, text=True)
+            self.assertEqual(0, init.returncode, init.stderr)
             shutil.copyfile(REPOSITORY / '.gitignore', root / '.gitignore')
             for path in ignored + allowed:
                 with self.subTest(path=path):
-                    result = subprocess.run(['git', '-C', str(root), 'check-ignore', '-q', '--no-index', path])
-                    self.assertEqual(0 if path in ignored else 1, result.returncode)
+                    result = subprocess.run(['git', 'check-ignore', '-q', '--no-index', path],
+                                            cwd=root, env=env, capture_output=True, text=True)
+                    self.assertEqual(0 if path in ignored else 1, result.returncode, result.stderr)
 
     def test_complete_local_configuration_override_and_failure(self):
         with tempfile.TemporaryDirectory() as directory:
