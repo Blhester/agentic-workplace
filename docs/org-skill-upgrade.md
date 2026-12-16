@@ -4,9 +4,7 @@ The repository skill follows the runtime's configured planning coordinator. A
 new intake returns `planning_owner` and `coordinator`; the former identifies the
 owner of `PLAN-001` and can differ from the latter for completed historical work.
 Check the current task before claiming and load that employee's complete bounded
-context. The reviewed source was integrated and the local installed copy was
-upgraded after verified baseline preflight; the prior installation was backed up.
-Future updates still require inspection and the checks below.
+context. Inspect the installed version and run the checks below before updating.
 
 ## Fresh install and managed upgrades
 
@@ -15,8 +13,8 @@ The installer writes a manifest of its managed files and a local workplace
 binding. A later `--update --check` compares the installed managed files to the
 manifest without mutating the installation. `--update` refuses to replace a
 locally edited or missing managed file, or a conflicting previously unmanaged
-file. It preserves `local.json` and unrelated files, and creates a full sibling
-backup of the previous installation before writing. It does not delete files
+file. It preserves `local.json` and unrelated files, and retains a full backup
+outside the skill discovery directory. It does not delete files
 removed from the source. Before replacing files it writes a sibling recovery
 journal with old and staged new hashes; each individual replacement is atomic.
 If an update is interrupted, first ensure no installer is still running, then

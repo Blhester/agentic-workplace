@@ -1,7 +1,7 @@
 # Architecture and plan review
 
-The design supplied in documents 1 and 2 describes a persistent organization,
-not a collection of disposable prompts. This implementation adopts their
+This design describes a persistent organization,
+not a collection of disposable prompts. The implementation adopts a
 separation between employment, temporary execution, durable knowledge, and
 bounded active context.
 
