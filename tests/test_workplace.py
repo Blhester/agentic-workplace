@@ -22,8 +22,17 @@ class Fixture(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "organization"
-        shutil.copytree(REPO / "organization", self.root,
-                        ignore=shutil.ignore_patterns("*.sqlite3*", "checkpoint.md"))
+        # Production organizations contain real employees, projects, and hiring
+        # requests. Tests construct their own disposable records, not copies of them.
+        def ignore_live_data(directory, names):
+            path = Path(directory)
+            ignored = set(shutil.ignore_patterns("*.sqlite3*", "checkpoint.md")(directory, names))
+            if path == REPO / "organization" / "employees":
+                ignored.update(name for name in names if name != "emp-0001-oliver")
+            if path in (REPO / "organization" / "projects", REPO / "organization" / "workplace" / "hiring-requests", REPO / "organization" / "workplace" / "proposals"):
+                ignored.update(name for name in names if name != ".gitkeep")
+            return ignored
+        shutil.copytree(REPO / "organization", self.root, ignore=ignore_live_data)
         # Approved fixture identity, restricted to this disposable organization.
         fixture = self.root / "employees/emp-fixture"
         shutil.copytree(self.root / "employees/emp-0001-oliver", fixture)
@@ -66,6 +75,45 @@ class Fixture(unittest.TestCase):
 
 
 class RuntimeTests(Fixture):
+    def test_project_extension_is_additive_atomic_and_idempotent(self):
+        self.engine.create_task(self.task())
+        extension = {"team": [], "ownership": [
+            {"component": "art", "owner": "emp-fixture", "paths": ["art/**"]}],
+            "reason": "Owner requested additional artwork"}
+        self.assertTrue(self.engine.extend_project("pilot", extension)["changed"])
+        self.assertFalse(self.engine.extend_project("pilot", extension)["changed"])
+        before = self.engine.project_definition("pilot")
+        with self.assertRaises(WorkplaceError):
+            self.engine.extend_project("pilot", {"team": [], "ownership": [
+                {"component": "bad", "owner": "emp-fixture", "paths": ["planning/sub/**"]}], "reason": "conflict"})
+        with self.assertRaises(WorkplaceError):
+            self.engine.extend_project("pilot", {"team": ["emp-missing"], "ownership": [], "reason": "invalid"})
+        self.assertEqual(before, self.engine.project_definition("pilot"))
+        self.assertEqual("pending", self.engine.inspect_task("pilot", "TASK-001")["status"])
+        with self.engine.connection() as db:
+            self.assertEqual(1, db.execute("SELECT count(*) FROM project_extensions").fetchone()[0])
+
+    def test_extend_project_adds_only_active_members(self):
+        solo = dict(self.project, id="solo", team=["emp-0001"], ownership=[self.project["ownership"][0]])
+        self.engine.create_project(solo)
+        change = {"team": ["emp-fixture"], "ownership": [
+            {"component": "art", "owner": "emp-fixture", "paths": ["art/**"]}], "reason": "New team member"}
+        self.engine.extend_project("solo", change)
+        self.assertIn("emp-fixture", self.engine.project_definition("solo")["team"])
+        with self.engine.connection(write=True) as db:
+            db.execute("UPDATE employees SET status='inactive' WHERE id='emp-fixture'")
+        with self.assertRaisesRegex(WorkplaceError, "not active"):
+            self.engine.extend_project("solo", {"team": ["emp-fixture"], "reason": "inactive"})
+
+    def test_concurrent_project_extensions_preserve_both_changes(self):
+        def extend(name):
+            return self.engine.extend_project("pilot", {"team": [], "ownership": [
+                {"component": name, "owner": "emp-fixture", "paths": [name + "/**"]}], "reason": "Owner assignment"})
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            list(pool.map(extend, ["art", "engineering"]))
+        components = {item["component"] for item in self.engine.project_definition("pilot")["ownership"]}
+        self.assertTrue({"art", "engineering"}.issubset(components))
+
     def test_initialize_is_idempotent_and_does_not_import_new_hires(self):
         self.engine.create_task(self.task())
         session = self.claim()

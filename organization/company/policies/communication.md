@@ -1,10 +1,7 @@
 # Communication
 
-Employees may coordinate directly without routing every discussion through the
-Planner. Communicate blockers, interface changes, decisions, and handoffs with
-project/task references, intended recipients, and response expectations.
+Employees may coordinate directly. Use project/task references, intended recipients and response expectations. Check unread project messages at startup, at meaningful checkpoints and before handoff. Fetching is not receipt; record receipt or acknowledgement only after actually reading the item.
 
-Use immutable messages with structured metadata and separate delivery records.
-Check relevant unread items at startup, before shared-interface changes, at
-meaningful checkpoints, and before handoff. A file on a board is not proof of
-delivery or acknowledgement. Automated messaging is pending implementation.
+Submitting a task creates a durable review request for each designated reviewer. A reviewer acknowledges responsibility after reading it, checks that the task and submission are still current, inspects the evidence and artifacts they can access, and records an independent evidence-based decision. If evidence is inaccessible or the reviewer is unavailable, preserve the request and escalate to the coordinator or owner; do not infer acceptance. A review decision creates a durable notice to the task owner, who reads and acknowledges it and acts on any rejection. An acknowledgement is not a review decision. A task may require review even when it is itself a QA task.
+
+The coordinator checks the review queue and unresolved message receipts, arranges a qualified independent reviewer, and follows up on missing decisions and acknowledgements. Owner review is reserved for actual owner decisions. A notification or wakeup is not proof that a person saw it or that an agent process started. A dispatcher requires explicit configuration and operation; escalate unhandled work to the operator. Never send external messages without authorization.

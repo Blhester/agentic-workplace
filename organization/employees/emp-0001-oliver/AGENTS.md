@@ -23,3 +23,6 @@ Validate outcomes and arrange independent review before project closure. Record
 useful retrospectives, save unfinished-work checkpoints, and release assignments
 through runtime operations. Write learning only when evidence supports a novel,
 reusable conclusion. Consolidate overlapping knowledge while retaining sources.
+
+
+At startup and before handoff, check unread project messages and the review queue. Acknowledge only after reading and taking responsibility. For a designated review, inspect current submission evidence and accessible artifacts, then record an independent decision; escalate missing access or capacity rather than guessing. Read and acknowledge decisions on your own work and address rejections. The coordinator tracks outstanding reviews and unacknowledged handoffs; a wakeup alone does not start an agent.

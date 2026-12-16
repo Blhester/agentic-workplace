@@ -140,6 +140,50 @@ class ExecutionTests(Fixture):
         return self.runner.execute(self.session, "openai", str(self.repository),
                                    backend=ScriptedBackend(turns), environ=ENV, **kwargs)
 
+    def test_api_can_assess_no_learning_and_submit_under_gate(self):
+        self.engine.config['learning_handoff_required_since']='2000-01-01T00:00:00+00:00'
+        result=self.execute([
+            call('write_file',path='planning/TASK-001/plan.md',content='Fixture deliverable'),
+            Turn(calls=[ToolCall('assessment','assess_learning',dict(outcome='none',reviewer='',scope='',title='',summary='',guidance='',limitations='',evidence_ref='',confidence='')),
+                        ToolCall('submission','submit_work',{'evidence':'Fixture evidence'})],stop='tool_calls')])
+        self.assertEqual('submitted',result['status'],result)
+        self.assertEqual(2,result['model_calls'])
+
+    def test_failed_bundled_assessment_skips_submission(self):
+        self.engine.config['learning_handoff_required_since']='2000-01-01T00:00:00+00:00'
+        result=self.execute([
+            call('write_file',path='planning/TASK-001/plan.md',content='Fixture deliverable'),
+            Turn(calls=[ToolCall('assessment','assess_learning',dict(outcome='none',reviewer='',scope='',title='',summary='',guidance='',limitations='',evidence_ref='',confidence='high')),
+                        ToolCall('submission','submit_work',{'evidence':'Fixture evidence'})],stop='tool_calls'),
+            Turn(text='Assessment needs correction')])
+        self.assertEqual('suspended',result['status'])
+        self.assertEqual([],self.engine.inspect_task('pilot','TASK-001')['submissions'])
+
+    def test_candidate_checkpoint_assessment_and_submission_fit_one_turn(self):
+        self.engine.config['learning_handoff_required_since']='2000-01-01T00:00:00+00:00'
+        args=dict(outcome='candidate',reviewer='emp-fixture',scope='personal',title='Fixture boundary',
+            summary='Fixture boundary observation',guidance='Check the fixture boundary.',limitations='Fixture only',evidence_ref='',confidence='low')
+        result=self.execute([
+            call('write_file',path='planning/TASK-001/plan.md',content='Fixture deliverable'),
+            Turn(calls=[ToolCall('checkpoint','save_checkpoint',{'text':'Observed fixture boundary in the test.'}),
+                        ToolCall('assessment','assess_learning',args),
+                        ToolCall('submission','submit_work',{'evidence':'Fixture evidence'})],stop='tool_calls')])
+        self.assertEqual('submitted',result['status'],result)
+        self.assertEqual(2,result['model_calls'])
+
+    def test_failed_bundled_checkpoint_skips_assessment_and_submission(self):
+        self.engine.config['learning_handoff_required_since']='2000-01-01T00:00:00+00:00'
+        args=dict(outcome='candidate',reviewer='emp-fixture',scope='personal',title='Fixture boundary',
+            summary='Fixture observation',guidance='Check boundary.',limitations='Fixture only',evidence_ref='',confidence='low')
+        result=self.execute([
+            call('write_file',path='planning/TASK-001/plan.md',content='Fixture deliverable'),
+            Turn(calls=[ToolCall('checkpoint','save_checkpoint',{'text':''}),ToolCall('assessment','assess_learning',args),
+                        ToolCall('submission','submit_work',{'evidence':'Fixture evidence'})],stop='tool_calls'),
+            Turn(text='Checkpoint needs correction')])
+        self.assertEqual('suspended',result['status'])
+        self.assertEqual([],self.engine.inspect_task('pilot','TASK-001')['submissions'])
+        self.assertFalse((self.root/'employees/emp-0001-oliver/knowledge-assessments'/f'{self.session}.md').exists())
+
     def test_tools_produce_deliverable_in_worktree_and_submit_without_accepting(self):
         result = self.execute([
             call("write_file", path="planning/TASK-001/plan.md", content="# Verified fixture plan\n"),
@@ -232,6 +276,21 @@ class ExecutionTests(Fixture):
             self.runner.execute(other, "openai", str(self.repository), environ=ENV)
         with self.engine.connection() as db:
             self.assertEqual(0, db.execute("SELECT count(*) FROM executions").fetchone()[0])
+
+    def test_source_override_uses_required_branch_and_preserves_other_repositories(self):
+        with self.engine.connection(write=True) as db:
+            row = db.execute("SELECT definition FROM projects WHERE id='pilot'").fetchone()
+            definition = json.loads(row[0])
+            definition['source_repository'] = str(self.repository)
+            db.execute("UPDATE projects SET definition=? WHERE id='pilot'", (json.dumps(definition),))
+        self.config(source_repository_overrides={str(self.repository): {'path': str(self.repository), 'branch': 'main'}})
+        with patch.dict('os.environ', {'GIT_DIR': str(self.repository / 'not-a-git-dir')}):
+            self.assertEqual(str(self.repository), execution_plan(self.engine, self.session, 'openai', environ=ENV)['source_repository'])
+        self.config(source_repository_overrides={str(self.repository): {'path': str(self.repository), 'branch': 'other'}})
+        with self.assertRaisesRegex(WorkplaceError, 'required branch'):
+            execution_plan(self.engine, self.session, 'openai', environ=ENV)
+        self.config(source_repository_overrides={str(self.repository / 'unrelated'): {'path': str(self.repository), 'branch': 'other'}})
+        self.assertEqual(str(self.repository), execution_plan(self.engine, self.session, 'openai', environ=ENV)['source_repository'])
 
     def test_additional_backend_can_register_without_api_credentials(self):
         configuration = self.config()

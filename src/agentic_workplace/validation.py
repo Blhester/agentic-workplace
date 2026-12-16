@@ -101,6 +101,16 @@ def contained(base, value):
     return path
 
 
+def read_configuration(root, name):
+    """Read a complete local override when present, otherwise the tracked default."""
+    if name not in ("runtime", "execution"):
+        raise WorkplaceError("Unknown configuration")
+    directory = "orchestration/configuration"
+    local = contained(root, f"{directory}/{name}.local.yaml")
+    default = contained(root, f"{directory}/{name}.yaml")
+    return read_yaml(local if local.exists() else default)
+
+
 def scope(value):
     relative(value)
     plain = value[:-3] if value.endswith("/**") else value

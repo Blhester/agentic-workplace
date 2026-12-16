@@ -3,19 +3,19 @@
 A persistent organization of agent employees: identities, ownership, knowledge,
 and experience survive individual working sessions and projects.
 
-This first implementation establishes Oliver, the founding Project Planner, and
-a local orchestration core. It provides transactional task claims, dependency
-scheduling, review-gated completion, recoverable sessions, and bounded memory
-retrieval. A provider-neutral runner supports OpenAI and Anthropic API sessions,
-using shared tools and isolated local Git worktrees.
+The local orchestration core provides transactional task claims, messaging,
+review-gated completion, supervised sessions, employee lifecycle operations,
+and bounded memory retrieval. A provider-neutral runner supports OpenAI and
+Anthropic API sessions using scoped tools and local Git worktrees. An optional
+bounded response dispatcher requires explicit operator enablement.
 
 ## Use `$org` in chat
 
 The organization skill starts or resumes projects from a natural-language brief.
-It operates as Oliver in the current host chat and can use available development
-skills without requiring another API connection for planning.
+It uses the configured planning coordinator and can use available host skills
+without requiring another API connection for planning.
 
-Install the skill once (the local copy is bound to this repository):
+For a fresh installation, bind the skill to this repository:
 
 ```powershell
 .venv\Scripts\python scripts/install_org_skill.py
@@ -29,14 +29,15 @@ $org Resume the habit-tracker project.
 $org Show project status and what needs my review.
 ```
 
-Oliver registers the brief, writes requirements/roadmap/staffing/task definitions,
+The configured planner registers the brief, writes requirements/roadmap/staffing/task definitions,
 and submits the concrete plan for review. Acceptance imports the exact reviewed
 plan, then development proceeds through claimed employee assignments. New hires
 require explicit owner approval of their candidate bundle. API employee runners
 remain optional and do not automatically inherit host skills.
 
-The maintained source is [skills/org/SKILL.md](skills/org/SKILL.md). Run the
-installer with `--update` only when intentionally updating an existing install.
+The maintained source is [skills/org/SKILL.md](skills/org/SKILL.md). The local
+installation can be updated safely; inspect the [upgrade procedure](docs/org-skill-upgrade.md)
+before any future update.
 
 ## Quick start
 
@@ -114,7 +115,7 @@ $env:WORKPLACE_ANTHROPIC_MODEL = "YOUR_TOOL_CAPABLE_MODEL_ID"
 
 For OpenAI, use profile `openai`, `WORKPLACE_OPENAI_MODEL`, and `OPENAI_API_KEY`.
 Profiles, per-employee routing, and call/time/byte limits are configured in
-`organization/orchestration/configuration/execution.yaml`. A task can select
+`organization/orchestration/configuration/execution.local.yaml`. A task can select
 `execution.profile`; a CLI profile overrides it. See [execution](docs/execution.md)
 for routing precedence, tools, recovery, and adding another backend.
 
@@ -138,13 +139,58 @@ Employee IDs and review identities are checked against records, but callers are
 not authenticated. The API tool loop enforces allowed file writes in a worktree;
 it is not an OS sandbox for arbitrary external agents. Provider token usage is
 recorded when available, with unknown usage explicitly flagged after failures.
-Dollar budgets, authenticated multi-user operations, automated integration,
-message delivery, and autonomous hiring remain future work. Explicit local
-owner-approved hiring is supported; approval records are not user authentication.
+Durable local messaging and explicit receipt/acknowledgment are implemented;
+see [communication](docs/communication.md). Hard dollar budgets, authenticated
+multi-user operations, automatic source integration, and autonomous hiring are
+not implemented. Explicit local owner-approved hiring is supported; approval
+records are not user authentication.
+
+The bootstrap starts with Oliver only; examples do not authorize hiring. Check `workplace status` for the current runtime registry. The response dispatcher runs only after explicit operator enablement and preauthorization.
 
 See [architecture](docs/architecture.md), [implementation status](docs/roadmap.md),
 and [operations](docs/operations.md). Run the meaningful runtime checks with:
 
 ```powershell
 .venv\Scripts\python -m unittest discover -s tests -v
+.venv\Scripts\python -m unittest discover -s tests/dashboard -v
+.venv\Scripts\python -m unittest discover -s tests/avatar_workflow -v
+.venv\Scripts\python assets/workplace/test_fulfill_avatar.py -v
 ```
+
+### Add employees and ownership to an existing project
+
+For a project created through intake, first apply its accepted plan. After owner
+authorization, create a YAML extension such as this fictional example:
+
+```yaml
+team: [emp-8002]
+ownership:
+  - component: engineering
+    owner: emp-8002
+    paths: [src/dashboard/**]
+reason: Owner approved engineering work.
+```
+
+Run `python -m agentic_workplace project-extend --project PROJECT --file extension.yaml`,
+then `python -m agentic_workplace project-show --project PROJECT` to inspect the
+current SQLite definition. Only active employees and new nonoverlapping scopes
+are accepted. Extensions cannot change existing components or task definitions.
+Project YAML exports can lag; for an applied plan, rerun the same `plan-apply`
+to refresh them. A failed export does not roll back SQLite; repeat that command.
+Local callers are trusted; this is not an authentication boundary.
+
+## Employee lifecycle operations
+
+The trusted operator can inactivate, reactivate and, with recorded owner approval,
+terminate employees. Active executions and unresolved assignments are never
+silently discarded. Use `component-transfer` to hand off a component and eligible
+never-started tasks, and `employee-status-change` to change eligibility. See
+[lifecycle operations](docs/lifecycle.md) for approval, credential, history and
+recovery limitations.
+
+### Supervised execution
+
+The local operator can reserve and supervise one task with `schedule` and
+`supervise`. Wakeup-linked reservations, no-steal lease behavior, process
+recovery, prerequisites and limitations are documented in
+[execution](docs/execution.md#explicit-scheduling-and-process-supervision).

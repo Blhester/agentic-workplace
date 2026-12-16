@@ -41,15 +41,18 @@ checkpoint is authoritative; `state/checkpoint.md` is a best-effort convenience
 mirror. Context for a task loads only that task's saved checkpoint, never an
 employee's unrelated previous assignment.
 
-For an interrupted session, inspect `status`, then `suspend` its session ID.
+For an interrupted unsupervised session, inspect `status`, then `suspend` its session ID.
 `resume` creates a new active session from that task's persisted checkpoint.
 Completed/submitted sessions cannot be resumed. Suspended tasks remain reserved;
-reassignment and abandoned-task recovery are not implemented yet.
+component transfer can reassign eligible never-started pending tasks, but does
+not silently transfer suspended work. See `lifecycle.md`.
 
 For a crashed API execution, stop the old runner process, inspect
 `execution-show`, then run `execution-recover --session SESSION --reason TEXT`.
 Resume the suspended assignment and execute its new session ID. The retained
-worktree and task checkpoint survive a change of provider. See `execution.md`.
+worktree and task checkpoint survive a change of provider. For a supervised
+dispatch use `supervisor-show` and `supervisor-recover` after verifying the child
+stopped; do not bypass its lease with `execution-recover`. See `execution.md`.
 
 ## Evidence and reviews
 
@@ -79,9 +82,28 @@ Search requires an active employee and filters other employees' personal memory.
 FTS5 queries are built from literal words; callers cannot supply raw SQL or FTS
 operators. Search ranking is lexical, not a semantic confidence score.
 
-Edit YAML under `orchestration/configuration/runtime.yaml` to set capacity and
+Edit YAML under `orchestration/configuration/runtime.local.yaml` to set capacity and
 context byte allowances. All sizes must be positive integers. Mandatory memory
 paths must live under `company/knowledge/`; configure those paths only after owner
 review. Required context overflow stops the operation; optional recall overflow
 is reported in the payload. Context generation never acknowledges messages or
 launches an employee.
+
+
+## Local configuration and source control
+
+The tracked `runtime.yaml` and `execution.yaml` are portable defaults. For
+local changes, copy the relevant entire default to `runtime.local.yaml` or
+`execution.local.yaml` in the same configuration directory and edit the copy.
+When present, a local file replaces its entire corresponding default; it is not
+merged with it. Engine instances read runtime configuration on creation and
+execution plans read provider configuration when constructed. Store provider
+keys in environment variables, not YAML. The local files, runtime databases,
+new employee folders, employee artwork, project records and workplace messages
+are ignored by Git.
+
+Git ignore rules do not protect tracked files or forced additions. Review staged
+changes, including edits to founder/company defaults and the avatar manifest,
+before committing or publishing. A private separate organization directory is
+recommended for real company data. Back it up independently; Git is not its
+runtime record store.

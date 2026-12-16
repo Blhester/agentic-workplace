@@ -5,12 +5,21 @@ import json
 
 import yaml
 
-from .engine import encode, now
+from .engine import encode, now, write_missing_atomic
 from .validation import WorkplaceError, contained, identifier, mapping, nonempty, read_yaml, strings
 
-PLANNER = "emp-0001"
+DEFAULT_PLANNER = "emp-0001"
 PLAN_TASK = "PLAN-001"
-PLANNING_OWNERSHIP = {"component": "organization-planning", "owner": PLANNER, "paths": ["planning/**"]}
+PLANNING_COMPONENT = "organization-planning"
+
+
+def current_planner(db):
+    row = db.execute("SELECT value FROM metadata WHERE key='planner:current'").fetchone()
+    return identifier(row[0] if row else DEFAULT_PLANNER, "planner")
+
+
+def planner_ownership(planner):
+    return {"component": PLANNING_COMPONENT, "owner": planner, "paths": ["planning/**"]}
 
 
 def digest(value):
@@ -36,36 +45,64 @@ class Planning:
         strings(brief.get("requirements", []), "requirements")
         if brief.get("source_repository") is not None:
             nonempty(brief["source_repository"], "source_repository")
-        definition = {"schema_version": 1, "id": project, "name": brief["name"],
-                      "objective": brief["objective"], "source_repository": brief.get("source_repository"),
-                      "acceptance_criteria": brief["acceptance_criteria"], "team": [PLANNER],
-                      "ownership": [PLANNING_OWNERSHIP], "intake": brief, "intake_sha256": digest(brief)}
-        with self.engine.connection() as db:
+        # Project creation and coordinator selection share one write transaction
+        # with handoff, so a new intake cannot be stranded on the old planner.
+        with self.engine.connection(write=True) as db:
+            planner = current_planner(db)
+            self.engine.employee(db, planner)
+            definition = {"schema_version": 1, "id": project, "name": brief["name"],
+                          "objective": brief["objective"], "source_repository": brief.get("source_repository"),
+                          "acceptance_criteria": brief["acceptance_criteria"], "team": [planner],
+                          "ownership": [planner_ownership(planner)], "intake": brief, "intake_sha256": digest(brief)}
             record = db.execute("SELECT definition FROM projects WHERE id=?", (project,)).fetchone()
             if record and json.loads(record[0]).get("intake_sha256") != definition["intake_sha256"]:
                 raise WorkplaceError("Project already exists with a different brief; resume it or choose a new ID")
-        if not record:
-            self.engine.create_project(definition)
-        task = {"schema_version": 1, "id": PLAN_TASK, "project": project,
-                "title": f"Plan {brief['name']}: requirements, ownership, staffing and task graph",
-                "owner": PLANNER, "workspace_kind": "organization-project", "dependencies": [],
-                "contracts": [], "allowed_write_paths": ["planning/**"],
-                "deliverables": ["planning/plan.yaml"], "reviewers": ["owner"],
-                "acceptance_criteria": ["Requirements and roadmap reflect the owner's brief.",
-                    "Workstreams have owners, contracts, dependencies and observable acceptance criteria.",
-                    "Staffing gaps and alternatives are explicit; no unapproved hires are assumed."],
-                "tags": ["project-intake", "planning", "ownership", "staffing"]}
-        with self.engine.connection() as db:
+            if not record:
+                self.engine.create_project(definition, _db=db, _write_files=False)
+            else:
+                existing = json.loads(record[0])
+                item = next((x for x in existing['ownership'] if x['component'] == PLANNING_COMPONENT), None)
+                if not item:
+                    raise WorkplaceError("Existing intake has no planning owner")
+                planner = item['owner']
+            task = {"schema_version": 1, "id": PLAN_TASK, "project": project,
+                    "title": f"Plan {brief['name']}: requirements, ownership, staffing and task graph",
+                    "owner": planner, "workspace_kind": "organization-project", "dependencies": [],
+                    "contracts": [], "allowed_write_paths": ["planning/**"],
+                    "deliverables": ["planning/plan.yaml"], "reviewers": ["owner"],
+                    "acceptance_criteria": ["Requirements and roadmap reflect the owner's brief.",
+                        "Workstreams have owners, contracts, dependencies and observable acceptance criteria.",
+                        "Staffing gaps and alternatives are explicit; no unapproved hires are assumed."],
+                    "tags": ["project-intake", "planning", "ownership", "staffing"]}
             exists = db.execute("SELECT 1 FROM tasks WHERE project=? AND id=?", (project, PLAN_TASK)).fetchone()
-        if not exists:
-            self.engine.create_task(task)
+            if not exists:
+                self.engine.create_task(task, _db=db, _write_snapshot=False)
         directory = self.directory(project)
+        # Export only after the intake transaction commits. A failed transaction
+        # must never leave snapshots that can strand a later planner handoff.
+        # Serialize export with handoff and use the current database snapshot.
+        with self.engine.connection(write=True) as db:
+            current_definition = json.loads(db.execute(
+                "SELECT definition FROM projects WHERE id=?", (project,)).fetchone()[0])
+            current_task_definition = json.loads(db.execute(
+                "SELECT definition FROM tasks WHERE project=? AND id=?", (project, PLAN_TASK)).fetchone()[0])
+            self.engine.materialize_project(current_definition)
+            task_file = contained(directory, "tasks/PLAN-001.yaml")
+            write_missing_atomic(task_file, yaml.safe_dump(current_task_definition, sort_keys=False))
         contained(directory, "planning").mkdir(exist_ok=True)
         brief_file = contained(directory, "brief.yaml")
-        if not brief_file.exists():
-            brief_file.write_text(yaml.safe_dump(brief, sort_keys=False), encoding="utf-8")
+        write_missing_atomic(brief_file, yaml.safe_dump(brief, sort_keys=False))
+        # Return ownership and task from the same snapshot if a handoff races
+        # with intake. A later handoff can still make a claim fail safely.
+        with self.engine.connection() as db:
+            current_task = self.engine.task(db, project, PLAN_TASK)
+            current_definition = json.loads(db.execute(
+                "SELECT definition FROM projects WHERE id=?", (project,)).fetchone()[0])
+            coordinator = next(x['owner'] for x in current_definition['ownership'] if x['component'] == PLANNING_COMPONENT)
+            planning_status, planning_owner = current_task['status'], current_task['owner']
         return {"project": project, "directory": str(directory), "planning_task": PLAN_TASK,
-                "planning_status": self.engine.inspect_task(project, PLAN_TASK)["status"],
+                "planning_status": planning_status, "planning_owner": planning_owner,
+                "coordinator": coordinator,
                 "plan_path": str(contained(directory, "planning/plan.yaml"))}
 
     def _prepare(self, project):
@@ -76,8 +113,6 @@ class Planning:
         for field in ("requirements", "roadmap"):
             nonempty(plan.get(field), field, 16000)
         team = strings(plan.get("team"), "team", required=True)
-        if PLANNER not in team:
-            raise WorkplaceError("The project plan must retain its coordinator")
         tasks = plan.get("tasks")
         if not isinstance(tasks, list) or not tasks:
             raise WorkplaceError("Plan needs at least one executable task")
@@ -120,9 +155,22 @@ class Planning:
         ownership = plan.get("ownership")
         if not isinstance(ownership, list):
             raise WorkplaceError("Plan ownership must be a list")
-        if any(item.get("component") == PLANNING_OWNERSHIP["component"] for item in ownership if isinstance(item, dict)):
+        if any(item.get("component") == PLANNING_COMPONENT for item in ownership if isinstance(item, dict)):
             raise WorkplaceError("Planning ownership is reserved and added by the runtime")
-        definition.update(team=team, ownership=[PLANNING_OWNERSHIP, *ownership])
+        reserved = next((item for item in definition["ownership"] if item["component"] == PLANNING_COMPONENT), None)
+        if reserved is None:
+            raise WorkplaceError("Project has no planning owner")
+        coordinator = reserved["owner"]
+        # An accepted plan remains immutable when its coordinator is replaced.
+        # For a draft, require the coordinator in the owner-reviewed team.
+        with self.engine.connection() as db:
+            applied = db.execute("SELECT 1 FROM metadata WHERE key=?", (f"plan:{project}",)).fetchone()
+        if not applied and coordinator not in team:
+            raise WorkplaceError("The project plan must retain its coordinator")
+        effective_team = list(team)
+        if coordinator not in effective_team:
+            effective_team.append(coordinator)
+        definition.update(team=effective_team, ownership=[reserved, *ownership])
         self.engine.validate_project(definition)
         return plan, definition, ordered, contracts
 
@@ -130,6 +178,11 @@ class Planning:
         plan, definition, tasks, contracts = self._prepare(project)
         plan_digest = digest(plan)
         with self.engine.connection(write=True) as db:
+            latest = json.loads(db.execute("SELECT definition FROM projects WHERE id=?", (project,)).fetchone()[0])
+            actual = next((x for x in latest['ownership'] if x['component'] == PLANNING_COMPONENT), None)
+            expected = next((x for x in definition['ownership'] if x['component'] == PLANNING_COMPONENT), None)
+            if actual != expected:
+                raise WorkplaceError("Project planning coordinator changed; retry plan operation")
             applied = db.execute("SELECT value FROM metadata WHERE key=?", (f"plan:{project}",)).fetchone()
             if applied:
                 if json.loads(applied[0])["sha256"] != plan_digest:
@@ -165,11 +218,21 @@ class Planning:
             # Runtime state commits atomically. Text views are reproducible;
             # repeating the same plan-apply repairs an interrupted export.
             directory = self.directory(project)
+            # An applied plan may have later additive ownership extensions.
+            # Never export the old plan definition over the authoritative view.
+            definition = self.engine.project_definition(project)
             exports = {"project.yaml": yaml.safe_dump(definition, sort_keys=False),
                        "team.yaml": yaml.safe_dump({"employees": definition["team"]}, sort_keys=False),
                        "ownership.yaml": yaml.safe_dump({"ownership": definition["ownership"]}, sort_keys=False),
                        "requirements.md": plan["requirements"], "roadmap.md": plan["roadmap"]}
-            exports.update({f"tasks/{task['id']}.yaml": yaml.safe_dump(task, sort_keys=False) for task in tasks})
+            # An approved plan is immutable, but later ownership transfers can
+            # update the runtime definition of a never-started task. Export the
+            # current SQLite definitions instead of reviving an obsolete owner.
+            with self.engine.connection() as db:
+                current_tasks = {row["id"]: json.loads(row["definition"]) for row in db.execute(
+                    "SELECT id,definition FROM tasks WHERE project=?", (project,))}
+            exports.update({f"tasks/{task['id']}.yaml": yaml.safe_dump(current_tasks[task['id']], sort_keys=False)
+                            for task in tasks})
             exports.update({f"contracts/{path}": text for path, text in contracts.items()})
             for path, content in exports.items():
                 target = contained(directory, path)
@@ -181,7 +244,9 @@ class Planning:
         result = self.check(project)
         with self.engine.connection() as db:
             session = self.engine.session(db, session_id)
-            if session["project"] != project or session["task"] != PLAN_TASK or session["employee"] != PLANNER:
+            definition = json.loads(db.execute("SELECT definition FROM projects WHERE id=?", (project,)).fetchone()[0])
+            coordinator = next(x['owner'] for x in definition['ownership'] if x['component'] == PLANNING_COMPONENT)
+            if session["project"] != project or session["task"] != PLAN_TASK or session["employee"] != coordinator:
                 raise WorkplaceError("Only this project's active planning session may submit its plan")
         return self.engine.submit(session_id, encode({"kind": "project-plan", "plan_sha256": result["plan_sha256"],
             "tasks": result["tasks"], "validation": "Definitions, ownership, dependencies and existing staff checked; implementation not executed"}))

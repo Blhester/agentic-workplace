@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workplace | Overview</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <div class="brand"><span class="brand-mark">W</span><span>WORKPLACE<small>THE ORGANIZATION</small></span></div>
+      <div class="nav-label">YOUR WORKSPACE</div>
+      <nav aria-label="Dashboard views"><button id="nav-overview" class="nav-item nav-active" type="button" aria-current="page"><span aria-hidden="true">▦</span> Office overview</button><button id="nav-history" class="nav-item" type="button"><span aria-hidden="true">◷</span> Task history</button><button id="nav-inbox" class="nav-item" type="button"><span aria-hidden="true">✉</span> Team inbox</button><button id="nav-learnings" class="nav-item" type="button">Learnings</button></nav>
+      <div class="side-bottom"><span class="pulse"></span> LOCAL WORKSPACE <small>Read-only dashboard</small></div>
+    </aside>
+    <main>
+      <header>
+        <div><span id="page-breadcrumb" class="eyebrow">YOUR ORGANIZATION / OVERVIEW</span><h1 id="page-title">Good to see you.</h1><p id="page-description">A clear view of your team and their work.</p></div>
+        <div class="live" role="status" aria-live="polite"><span id="connection-dot" class="dot"></span><div><strong id="connection">Connecting</strong><small id="updated">Waiting for a snapshot</small></div></div>
+      </header>
+      <div id="overview-view">
+      <section class="metrics" aria-label="Organization summary">
+        <article><span>TEAM MEMBERS</span><strong id="team-count">—</strong><small>Registered employees</small></article>
+        <article><span>IN PROGRESS</span><strong id="active-count">—</strong><small>Tasks currently claimed</small></article>
+        <article><span>PENDING</span><strong id="pending-count">—</strong><small>Tasks awaiting work</small></article>
+      </section>
+      <div id="snapshot-notice" class="snapshot-notice" role="status">Connecting to organization records…</div>
+      <div class="grid">
+        <section class="panel office-panel" aria-labelledby="office-title">
+          <div class="panel-head"><div><span class="eyebrow">THE OFFICE</span><h2 id="office-title">Your workplace</h2><p>Select a teammate to see their work.</p></div><span class="badge" id="data-badge">CONNECTING</span></div>
+          <p class="scene-hint">Scroll sideways to explore the whole office.</p>
+          <div class="scene-wrap" tabindex="0" aria-label="Office scene; use arrow keys to scroll horizontally">
+            <div class="scene">
+              <svg class="office-backdrop" viewBox="0 0 800 450" aria-hidden="true" focusable="false">
+                <defs><pattern id="floor" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 L40 0 L80 20 L40 40 Z" fill="#e6d9c6" stroke="#d8c8b1" stroke-width="1.4"/></pattern></defs>
+                <path d="M400 80 L750 255 L400 430 L50 255 Z" fill="#b9c7b5" transform="translate(0 12)"/>
+                <path d="M400 80 L750 255 L400 430 L50 255 Z" fill="url(#floor)" stroke="#8da793" stroke-width="9"/>
+                <path d="M50 255 L50 150 L400 -25 L400 80 Z" fill="#a7bdab" stroke="#829d89" stroke-width="7"/>
+                <path d="M400 80 L400 -25 L750 150 L750 255 Z" fill="#b4c7b3" stroke="#829d89" stroke-width="7"/>
+                <path d="M106 178 L106 219 L175 184 L175 143 Z M206 128 L206 169 L275 134 L275 93 Z" fill="#d6edeb" stroke="#f6f4e9" stroke-width="7"/>
+                <path d="M520 76 L590 111 L590 166 L520 131 Z" fill="#779581" stroke="#e8eee0" stroke-width="5"/>
+                <path d="M550 102 L570 112 M550 113 L570 123" stroke="#d5e6d1" stroke-width="4"/>
+                <path d="M630 176 L667 194 L667 233 L630 214 Z" fill="#849b82"/><path d="M625 176 Q648 141 671 189 Q652 178 646 205 Q638 178 625 176" fill="#668d6d"/>
+                <text x="397" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#eff5ec" letter-spacing="3">THE WORKSPACE</text>
+              </svg>
+              <div id="desks" class="desks" aria-label="Employees in the office"></div>
+            </div>
+          </div>
+          <div class="scene-footer"><span><i class="key active"></i> Claimed task</span><span><i class="key idle"></i> No claimed task</span><small>Claimed does not mean executing</small></div>
+        </section>
+        <section class="panel detail" aria-labelledby="team-title">
+          <div class="panel-head"><div><span class="eyebrow">TEAM DIRECTORY</span><h2 id="team-title">Meet the team</h2><p>Choose a person to inspect their work.</p></div></div>
+          <div id="people" class="people" aria-label="Employees"></div>
+          <div id="details" class="details"><div class="placeholder">Select a teammate to view their assignments.</div></div>
+        </section>
+      </div>
+      <section class="panel activity" aria-labelledby="activity-title">
+        <div class="panel-head"><div><span class="eyebrow">FROM THE RECORDS</span><h2 id="activity-title">Recent activity</h2><p>Timestamped history from sessions, executions, submissions and reviews.</p></div><span class="subtle">Recorded events · not live process checks</span></div>
+        <div id="activity-list"><div class="placeholder activity-empty">Waiting for a snapshot.</div></div>
+      </section>
+      <section class="panel projects" aria-labelledby="projects-title"><div class="panel-head"><div><span class="eyebrow">KEEPING THINGS MOVING</span><h2 id="projects-title">Projects &amp; progress</h2></div><span class="subtle">From organization records</span></div><div id="projects"></div></section>
+      </div>
+      <section id="history-view" class="panel history" aria-labelledby="history-title" hidden>
+        <div class="panel-head"><div><span class="eyebrow">FROM THE RECORDS</span><h2 id="history-title">Task history</h2><p>Explore completed, dismissed, suspended and in-review work.</p></div></div>
+        <p class="history-explainer">Notes are saved checkpoints, submissions and review evidence. Private model reasoning is not available.</p>
+        <div class="history-filters"><label>Employee <select id="history-employee"><option value="">All employees</option></select></label><label>Project <select id="history-project"><option value="">All projects</option></select></label><label>Status <select id="history-status"><option value="">All history</option><option value="completed">Completed</option><option value="dismissed">Dismissed</option><option value="suspended">Suspended</option><option value="in_review">In review</option></select></label></div>
+        <div class="history-layout"><div id="history-list" class="history-list" aria-label="Recorded tasks"></div><div id="history-detail" class="history-detail" aria-live="polite"><div class="placeholder">Select a task to read its recorded notes.</div></div></div>
+      </section>
+      <section id="inbox-view" class="panel inbox" aria-labelledby="inbox-title" hidden>
+        <div class="panel-head"><div><span class="eyebrow">TEAM COMMUNICATION</span><h2 id="inbox-title">Team inbox</h2><p>Conversations and handoffs recorded by the organization.</p></div><span id="inbox-state" class="subtle" role="status">Connecting</span></div>
+        <p class="inbox-explainer">Read-only · Viewing messages does not acknowledge them. Native agent coordination is shown only when separately recorded in the organization inbox.</p>
+        <div class="history-filters"><label>Project <select id="inbox-project"><option value="">All projects</option></select></label><label>Participant <select id="inbox-participant"><option value="">Everyone</option><option value="owner">Owner</option></select></label><button id="inbox-refresh" class="inbox-action" type="button">Refresh</button></div>
+        <div class="inbox-layout"><div><div id="inbox-list" class="inbox-list" aria-label="Conversations"></div><button id="inbox-more" class="inbox-more" type="button" hidden>Load older conversations</button></div><div id="inbox-detail" class="inbox-detail" aria-live="polite"><div class="placeholder">Select a conversation to read its messages.</div></div></div>
+      </section>
+<section id="learnings-view" hidden aria-label="Learnings">
+<div class="learn-process">
+<article class="panel"><span class="eyebrow">01 / REFLECT</span><h2>Assess the work</h2><strong id="learn-assessed">—</strong><p id="learn-outcomes">No new lesson is a valid outcome.</p></article>
+<article class="panel"><span class="eyebrow">02 / INDEPENDENT REVIEW</span><h2>Check the evidence</h2><strong id="learn-reviewed">—</strong><p>Proposals and decisions retain their own identities.</p></article>
+<article class="panel"><span class="eyebrow">03 / REUSABLE GUIDANCE</span><h2>Publish with limits</h2><strong id="learn-published">—</strong><p>Publication and index presence are separate observations.</p></article></div>
+<p class="learn-disclosure">Company guidance is shared. Personal guidance and private evidence are redacted on the server. Employee filters are browsing controls. Application to work: <strong>not tracked</strong>.</p>
+<section class="panel"><div class="panel-head"><div><span class="eyebrow">KNOWLEDGE THAT CARRIES FORWARD</span><h2>Learnings</h2><p id="learn-state" role="status" aria-live="polite">Waiting for learning records.</p></div><button id="learn-refresh" class="inbox-action" type="button">Refresh / retry</button></div>
+<div class="learn-tabs" aria-label="Learning views"><button type="button" data-learn-tab="library" aria-pressed="true">Library</button><button type="button" data-learn-tab="pending">Awaiting review</button><button type="button" data-learn-tab="proposals">All proposals</button><button type="button" data-learn-tab="assessments">Assessments</button><button type="button" data-learn-tab="retrieval">Retrieval evidence</button></div>
+<div class="history-filters learn-filters"><label>Search <input id="learn-search" type="search" placeholder="Title, task or reference"></label><label>Employee <select id="learn-employee"><option value="">All employees</option></select></label><label>Project <select id="learn-project"><option value="">All projects</option></select></label><label>Scope <select id="learn-scope"><option value="">All scopes</option><option>company</option><option>personal</option></select></label><label>Status <select id="learn-status"><option value="">Reusable guidance / current view</option><option value="all">All including history</option><option>pending</option><option>accepted</option><option>rejected</option><option>inconsistent</option><option>validated</option><option>active</option><option>superseded</option><option>invalidated</option><option>archived</option><option>none</option><option>candidate</option></select></label><button id="learn-reset" class="inbox-action" type="button">Reset</button></div>
+<p id="learn-count" class="learn-disclosure" aria-live="polite"></p><div id="learn-retrieval" class="learn-disclosure" hidden></div>
+<div class="learn-layout"><div id="learn-list" class="history-list" aria-label="Learning records"></div><div id="learn-detail" class="history-detail" tabindex="-1" aria-live="polite">Select a record to inspect its lineage.</div></div>
+<details class="learn-coverage"><summary>Source coverage and observation limits</summary><p>Markdown and SQLite are read separately; this is not a globally atomic snapshot. Missing sources are not proof of zero records. Assessment dates are unavailable.</p><div id="learn-coverage"></div></details></section></section>
+      <footer>WORKPLACE <span>Read-only view · No model calls for visualization</span></footer>
+    </main>
+  </div>
+</body>
+</html>

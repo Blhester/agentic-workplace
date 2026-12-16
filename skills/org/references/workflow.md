@@ -27,16 +27,23 @@ may remain unset during planning. Resolve an explicitly selected product repo
 to its local absolute path before starting development.
 
 ```text
+planner-show
 project-start --file ABSOLUTE_BRIEF_PATH
-claim --project PROJECT --task PLAN-001 --employee emp-0001
+task-show --project PROJECT --task PLAN-001
+claim --project PROJECT --task PLAN-001 --employee PENDING_TASK_OWNER
 context --session SESSION
 ```
 
 The planning workspace is `<organization>/projects/PROJECT`, with allowed writes
 under `planning/`. It is not a source worktree. `project-start` is recoverable:
 the same brief/ID reuses the same project/task; a different brief under that ID
-is rejected. Claim separately, so an already busy Planner is not interrupted.
+is rejected. Read `planning_owner` from the start result and use `task-show` to
+confirm the current pending owner before claiming; it can change during an
+operator-managed handoff. `coordinator` identifies current project coordination,
+not necessarily the owner of an already completed historical planning task. If
+a claim races a handoff, inspect the task and retry with its current owner.
 Inspect `status` to reuse an active session or `resume` a suspended session.
+Never claim an in-review or completed task or steal an assignment.
 
 Write the resulting plan to the returned `planning/plan.yaml` path:
 
@@ -49,10 +56,10 @@ requirements: |
 roadmap: |
   # Roadmap
   Describe milestones, integration and validation, including any staffing gaps.
-team: [emp-0001]
+team: [PLANNER_ID]
 ownership:
   - component: discovery
-    owner: emp-0001
+    owner: PLANNER_ID
     paths: [docs/discovery/**]
 contracts: {}
 staffing_proposals: []
@@ -61,7 +68,7 @@ tasks:
     id: TASK-001
     project: habit-tracker
     title: Document the data model and acceptance examples
-    owner: emp-0001
+    owner: PLANNER_ID
     dependencies: [PLAN-001]
     contracts: []
     allowed_write_paths: [docs/discovery/**]
@@ -73,8 +80,9 @@ tasks:
 ```
 
 Choose actual work and existing staff; do not copy this example as a completed
-plan. `ownership` describes source-repository paths. The runtime separately
-retains Oliver's `planning/**` coordination ownership. Each task must depend on
+plan; substitute the actual registered coordinator for `PLANNER_ID`.
+`ownership` describes source-repository paths. The runtime separately retains
+the project's configured planner's `planning/**` coordination ownership. Each task must depend on
 `PLAN-001`; additional dependencies may reference other tasks in the plan. Input
 order is arbitrary; the importer validates and orders the DAG. Use concrete
 worktree-relative deliverables. Every task needs an independent reviewer.
@@ -164,9 +172,19 @@ task-show --project PROJECT --task TASK
 Use an independent reviewer when available. The owner may accept a task using
 `review` with their actual review evidence. Self-evaluation by the task's employee
 is not independent acceptance. Accepted dependencies release subsequent tasks.
+For a committed host source worktree, append `--artifact-worktree ABSOLUTE_PATH`
+to `submit` so the runtime can bind each declared deliverable to the exact Git
+commit for review. A dirty, untracked or unavailable deliverable refuses the
+bound submission without changing task status. Existing unbound submissions need
+manual review; do not invent a source path from free-form evidence. See
+`docs/automatic-task-review.md` for the separate opt-in review service.
 
 If unfinished, checkpoint then `suspend --session SESSION`. Resume the latest
 suspended ID and use its returned new ID. `status` and `task-show` provide progress.
 Recovery of a crashed API process uses `execution-show` and `execution-recover`
 only after the old process has stopped. Never resume two runners against the
 same task worktree.
+
+## Review handoffs
+
+`review-handoffs --unacknowledged` identifies notices awaiting acknowledgement. `review-queue [--reviewer ID]` lists current submissions awaiting independent review; `review-reconcile` idempotently creates requests for outstanding historical submissions. Submission and review decisions atomically create local messages and wakeups. Read with `message-inbox`, then explicitly use `message-receipt` or `message-ack`. Inspect `task-show` to confirm a request is still current and obtain evidence. The designated reviewer records an evidence-backed `review --submission ID` using the inspected submission ID, so a newer submission cannot be accepted by mistake; a rejected task returns to pending and its owner must address the feedback. An acknowledgement is not a decision. A stale request is historical; do not review an already decided submission. Review notifications do not start sessions or configure the dispatcher. Agent review tools require an active assignment in the same project and only permit designated independent reviewers. If evidence is inaccessible, escalate instead of accepting. The coordinator is responsible for following up on unacknowledged or undecided handoffs.

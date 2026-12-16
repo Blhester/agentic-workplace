@@ -81,6 +81,16 @@ class Memory:
                     doc = read_document(path)
                     if doc["status"] in EXCLUDED:
                         continue
+                    if scope == 'company':
+                        from .knowledge import superseded
+                        if superseded(root, candidate.relative_to(root).as_posix(), path.read_bytes().decode('utf-8')):
+                            continue
+                    elif scope == 'personal':
+                        from .knowledge import superseded
+                        home = next(item['home'] for item in db.execute('SELECT home FROM employees WHERE id=?', (employee,)))
+                        if superseded(root, candidate.relative_to(root).as_posix(), path.read_bytes().decode('utf-8'),
+                                      marker_base=f'{home}/knowledge-supersessions', replacement_base=f'{home}/knowledge/reviewed/'):
+                            continue
                     triggers = encode({key: doc["metadata"].get(key, []) for key in ("tags", "triggers")})
                     documents.append((candidate.relative_to(root).as_posix(), scope, employee,
                                       project, doc["title"], doc["summary"], doc["body"] + "\n" + triggers))
@@ -135,6 +145,16 @@ class Memory:
                 doc = read_document(path)
                 if doc["status"] in EXCLUDED:
                     continue
+                if row['scope'] == 'company':
+                    from .knowledge import superseded
+                    if superseded(self.engine.root, row['path'], path.read_bytes().decode('utf-8')):
+                        continue
+                elif row['scope'] == 'personal':
+                    from .knowledge import superseded
+                    home = employee['home']
+                    if superseded(self.engine.root, row['path'], path.read_bytes().decode('utf-8'),
+                                  marker_base=f'{home}/knowledge-supersessions', replacement_base=f'{home}/knowledge/reviewed/'):
+                        continue
                 item = {"path": row["path"], "scope": row["scope"],
                         "title": doc["title"], "summary": doc["summary"]}
                 if len(encode([*results, item]).encode("utf-8")) <= max_bytes:
@@ -207,6 +227,8 @@ class ContextBuilder:
                  "organization_project_directory": str(contained(root, f"projects/{session['project']}"))
                     if task.get("workspace_kind") == "organization-project" else None})),
         ])
+        if self.engine.config.get('learning_handoff_required_since'):
+            required.append(('Learning handoff', 'Check learning_inbox at startup and handoff; independently inspect and decide any assigned learning review. Before submitting, assess whether this assignment produced novel, reusable, evidence-backed guidance. Record none when it did not. For a candidate, save an accurate checkpoint or reference your prior project submission; choose personal or company scope and an independent project reviewer or owner. The selected evidence is shared with that reviewer. Use assess_learning or the host learning-assess command. Never fabricate learning.'))
         for contract in task.get("contracts", []):
             relative = f"projects/{session['project']}/contracts/{contract}"
             required.append((f"Required interface contract: {contract}", file_text(relative)))

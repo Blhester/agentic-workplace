@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "avatars": {},
+  "fallback": {
+    "idle": "avatars/generic-idle.svg",
+    "working": "avatars/generic-working.svg",
+    "walking": "avatars/generic-walking.svg"
+  }
+}

@@ -9,7 +9,8 @@ from dataclasses import dataclass, field
 from typing import Protocol
 
 from .engine import encode
-from .validation import WorkplaceError, mapping, nonempty, positive, read_yaml, contained
+from .validation import WorkplaceError, mapping, nonempty, positive, read_yaml, contained, read_configuration
+from .workspaces import git
 
 
 @dataclass(frozen=True)
@@ -204,7 +205,7 @@ class BackendRegistry:
 
 def execution_plan(engine, session_id, profile=None, *, environ=None):
     environ = os.environ if environ is None else environ
-    config = read_yaml(contained(engine.root, "orchestration/configuration/execution.yaml"))
+    config = read_configuration(engine.root, "execution")
     if config.get("schema_version") != 1:
         raise WorkplaceError("Unsupported execution configuration schema")
     profiles = mapping(config.get("profiles"), "execution profiles")
@@ -235,7 +236,27 @@ def execution_plan(engine, session_id, profile=None, *, environ=None):
             raise WorkplaceError(f"Profile {field} must name an environment variable")
     model = settings.get("model") or environ.get(settings["model_env"])
     nonempty(model, f"model: configure profile.model or set {settings.get('model_env')}", 256)
+    source_repository = project.get("source_repository")
+    overrides = mapping(config.get("source_repository_overrides", {}), "source repository overrides")
+    if source_repository:
+        source_key = os.path.normcase(os.path.abspath(source_repository))
+        matches = []
+        for original, destination in overrides.items():
+            nonempty(original, "source repository override")
+            destination = mapping(destination, "source repository destination")
+            nonempty(destination.get("path"), "source repository path")
+            nonempty(destination.get("branch"), "source repository branch")
+            if os.path.normcase(os.path.abspath(original)) == source_key:
+                matches.append(destination)
+        if len(matches) > 1:
+            raise WorkplaceError("Ambiguous source repository overrides")
+        if matches:
+            selected_source = matches[0]
+            branch = git(selected_source["path"], "branch", "--show-current")
+            if branch != selected_source["branch"]:
+                raise WorkplaceError("Configured source repository is not on its required branch")
+            source_repository = selected_source["path"]
     return {"session": session_id, "profile": selected, "provider": settings["provider"],
             "model": model, "api_key_env": settings.get("api_key_env"), "limits": dict(limits),
             "employee": session["employee"], "project": session["project"], "task": session["task"],
-            "source_repository": project.get("source_repository")}
+            "source_repository": source_repository}

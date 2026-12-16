@@ -7,11 +7,16 @@ Python protocol. No Codex installation or account is required for these adapters
 
 ## Configuration and routing
 
-`organization/orchestration/configuration/execution.yaml` contains operator-owned
+`organization/orchestration/configuration/execution.local.yaml` contains operator-owned
 profiles. Model IDs are supplied explicitly; no changing model alias is chosen
 for you. A profile may set a literal `model` or name a `model_env` variable.
 API keys are read from the named `api_key_env` only when executing, never copied
 into employee metadata, task definitions, context, or database records.
+
+On Windows, variables added to the User environment after a host process starts
+are not automatically inherited by that existing process. Launch from a
+refreshed environment, or have a short-lived child securely receive the User-scope
+values without displaying them. Do not write credentials to YAML or files.
 
 Routing precedence is:
 
@@ -148,6 +153,154 @@ groups consecutive tool results into a user message. Protocol references:
 [OpenAI reasoning](https://developers.openai.com/api/docs/guides/reasoning), and
 [Anthropic Messages](https://platform.claude.com/docs/en/api/messages/create).
 
-Tests use synthetic transports and temporary Git repositories. Both adapter
-formats and full tool loops are exercised offline; no paid live-provider
-verification has been performed.
+Tests use synthetic transports and temporary Git repositories. Both adapter formats and tool loops are exercised offline. These checks do not establish production provider behavior.
+
+## Explicit scheduling and process supervision
+
+The operator can reserve a specific ready task with a stable request ID. This
+is a durable claim and session reservation, not a process launch:
+
+```powershell
+workplace schedule --request REQUEST_ID --project PROJECT --task TASK --employee EMPLOYEE
+workplace supervisor-show --request REQUEST_ID
+workplace supervise --request REQUEST_ID --profile PROFILE --repository SOURCE_REPOSITORY
+```
+
+A repeated reservation with the same request and parameters returns the same
+session; conflicting reuse is rejected. Dependencies, employee eligibility,
+capacity and write boundaries are checked transactionally. If a message wakeup
+is involved, add `--wakeup-message MESSAGE_ID`; it must be unacknowledged and
+addressed to this employee in this project. One wakeup can be mapped to only
+one durable dispatch, including after cancellation or failure. The operator
+chooses the task; a reservation does not infer tasks or start a dispatcher.
+Cancel an unlaunched reservation with
+`supervisor-cancel --request REQUEST_ID --reason "..."`; the retained session
+is suspended and can be resumed under supervision by making a new reservation:
+
+```powershell
+workplace schedule --request NEW_REQUEST --project PROJECT --task TASK --employee EMPLOYEE --resume-session OLD_SESSION
+```
+
+The supplied session must be the latest suspended assignment for that employee
+and task. The new reservation and replacement session are created atomically;
+retries reuse them. A prior running execution or supervised process blocks the
+resume, and execution reuses its retained task worktree and checkpoint. A new
+request does not reuse the prior wakeup association.
+
+Employee and global capacity count the union of active sessions and launching
+or running supervised dispatches. A submitted or suspended session still uses
+its slot until its supervised child has stopped or has been safely recovered.
+
+`supervise` validates a configured profile, model and provider credential before
+launch. It starts one actual child interpreter, registers its PID and fenced
+lease in SQLite, and waits while periodically extending the lease. Windows
+virtual-environment redirectors are avoided so the monitored PID is the actual
+Python interpreter; the runtime and venv dependency paths are passed to that
+interpreter. The worker registers its own PID before executing; the supervisor
+also records it to reduce the uncertain launch window. On the configured elapsed
+time plus a 30-second setup grace, the supervisor requests termination and waits
+for the direct child. If it cannot confirm the child stopped, it retains the
+lease and reports failure. This is a foreground supervisor, not an unattended
+service or process-tree sandbox. Child output is not captured by the supervisor;
+inspect `execution-show` for recorded execution events and use `execution-plan`
+to diagnose configuration before launch. A child that exits before creating an
+execution record is reported as a failed dispatch and its session is suspended.
+
+Lease expiry fences new provider calls, returned tool actions and submission;
+it **never allows a second runner**. Heartbeats cannot renew an expired lease.
+SQLite-backed agent actions check the lease inside their write transaction at
+the start and before commit. Filesystem and external effects do not share that
+transaction: an operation that already passed its check can finish after expiry.
+This is not an OS-level or distributed fencing guarantee. A provider response arriving after expiry is
+not allowed to trigger new tool actions; observed usage is retained. If a
+supervisor is interrupted or crashes, inspect the recorded PID and verify the
+child is stopped before running:
+
+```powershell
+workplace supervisor-show --request REQUEST_ID
+workplace supervisor-recover --request REQUEST_ID --reason "Verified child stopped"
+```
+
+Recovery refuses a PID that is alive or cannot be checked. A reused PID may
+therefore cause a conservative block. If the supervisor crashes after launching
+but before either side records a PID, the launch state is ambiguous and recovery
+fails closed; an operator must investigate rather than launch a replacement.
+This version provides no automatic override for that case. Once a recorded child
+is verified dead, recovery atomically marks an orphaned execution failed with
+incomplete usage, suspends an active session, and retains its checkpoint and
+worktree for explicit resumption. A direct `execution-recover` cannot bypass a
+live supervised dispatch. Submitting a session does not free overlapping project
+write paths while its supervised child is still running.
+
+These mechanisms do not authenticate local users, verify remote process trees,
+provide OS sandboxing, or guarantee external effects can be replayed safely.
+Only process and token/time limits actually implemented here are enforced; no
+hard dollar cap is claimed. API credentials and model variables must be supplied
+by the operator; no real provider run is claimed by the offline tests.
+
+## Opt-in bounded response dispatcher
+
+The dispatcher never starts automatically. An operator may preauthorize a
+one-shot route from an existing sent message to the sender's existing pending
+task, or to its latest suspended session. The first eligible unacknowledged
+reply in the same project is bound to that task. The route does not create work,
+change ownership, or accept a task; existing dependency, employee, capacity,
+workspace and independent review checks remain in force. A route can be set up
+before the response arrives:
+
+The dispatcher does not start automatically; enable it explicitly when needed.
+
+```powershell
+workplace dispatcher-route --parent SENT_MESSAGE --recipient EMPLOYEE --project PROJECT --task TASK --profile PROFILE --repository REPOSITORY
+workplace dispatcher-run --enable --max-dispatches 1 --max-seconds 600
+workplace dispatcher-status
+```
+
+For a suspended task, include `--resume-session SESSION` on the route. The
+session must still be the latest suspended assignment at reservation. An operator
+can instead explicitly map an existing reply with `dispatcher-bind --message
+REPLY --recipient EMPLOYEE --project PROJECT --task TASK --profile PROFILE
+--repository REPOSITORY [--resume-session SESSION]`. Routes are one-shot. An
+unbound route can be disabled with `dispatcher-revoke --parent SENT_MESSAGE
+--recipient EMPLOYEE`; its record is retained. Binding and route status contain
+IDs and process state, not message bodies. The local operator is trusted; these
+IDs are not authentication, and the provider receives the selected employee's
+normal bounded assignment context if execution starts.
+
+`--enable`, a maximum of 1–10 attempted dispatches, and a runtime limit of
+1–3600 seconds are mandatory. Polling is sequential, at an explicit interval
+between 1 and 60 seconds. A worker starts only if its configured maximum runtime
+plus the supervisor's 30-second setup grace fits within the remaining window.
+The deadline is checked between operations, so database waits and process
+scheduling can extend wall-clock shutdown; it is not an OS-enforced deadline.
+Per-worker model, tool, output-token and timeout limits still apply. These are
+not a hard dollar or organization-wide token cap. The counter records launch
+attempts, not evidence that a worker or provider ran; inspect the supervised
+dispatch and execution records for actual PID, model calls, and usage.
+
+`dispatcher-stop` requests a graceful stop: it prevents further selection once
+observed and waits for any currently selected or running supervisor; it does not
+kill an in-flight child. An unlaunched reservation can remain after a stop,
+insufficient remaining time, or preflight failure; inspect it and use
+`supervisor-cancel` if appropriate. An acknowledged reply cannot launch a
+reserved worker. To prevent a bound response from being selected in a later run,
+use `dispatcher-disable-binding --message REPLY --recipient EMPLOYEE`; cancel an
+unlaunched reservation or recover a stopped child first. Acknowledgement,
+revocation and stopping cannot be made atomic
+with a process launch once its final checks have already passed.
+
+Singleton ownership, route bindings, attempt counts and run history are stored
+in SQLite. A dispatcher that crashes must be explicitly recovered; expiry alone
+never transfers ownership. `dispatcher-recover` requires its recorded PID to be
+verified dead and refuses while a related supervised dispatch is launching or
+running. First inspect and, only after the child is verified stopped, use
+`supervisor-recover --request REQUEST --reason "..."`; then use
+`dispatcher-recover`. A launch without a recorded PID or an unknown/reused PID
+fails closed. Completed, cancelled or recovered wakeup dispatches are not
+automatically retried; a failed provider call or ambiguous process state requires
+operator inspection. SQLite binding/reservation is idempotent, but the system
+does not promise exactly-once external effects, OS isolation or remote identity.
+
+## Review handoffs
+
+An active project assignment can use `review_queue`, `review_inspect`, and `review_decide` for tasks designating that employee as independent reviewer. Decisions bind to the inspected submission ID. Source artifacts outside the assigned workspace may require an operator-led review; unavailable evidence must be escalated. Submission and decision notices are durable project messages and wakeups, with separate acknowledgement; they do not launch an employee. The coordinator uses `review-queue`, `review-handoffs --unacknowledged`, and `review-reconcile` to track outstanding work and backfill current requests. The dispatcher is not automatically started or routed by these notices.
