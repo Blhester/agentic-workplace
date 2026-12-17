@@ -105,6 +105,9 @@
 .rm-key-vacant{display:inline-block;width:10px;height:10px;margin-right:2px;border:1.5px dashed #7c4f31;vertical-align:-1px}
 .rm-pop{position:fixed;z-index:30;left:0;top:0;width:344px;max-width:calc(100vw - 16px);padding:12px 14px 10px;background:#fbf4e2;color:#241822;border:3px solid #4a2e1d;border-radius:8px;box-shadow:0 0 0 3px #b47a4b,0 0 0 6px #4a2e1d,0 10px 24px rgba(0,0,0,.45);font-size:13px;line-height:1.4;font-variant-numeric:tabular-nums}
 .rm-pop[hidden]{display:none}
+.rm-pop:not([hidden]){max-height:calc(100vh - 16px);display:flex;flex-direction:column}
+.rm-pop-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.rm-pop.rm-sheet .rm-pop-body{overflow:visible}
 .rm-pop::before{content:"";position:absolute;top:var(--rm-ay,40px);width:0;height:0;border:10px solid transparent;transform:translateY(-50%)}
 .rm-pop[data-side="right"]::before{left:-26px;border-right-color:#4a2e1d}
 .rm-pop[data-side="left"]::before{right:-26px;border-left-color:#4a2e1d}

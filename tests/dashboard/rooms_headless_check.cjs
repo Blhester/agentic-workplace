@@ -511,6 +511,101 @@ async function workplace(t) {
   await viewport(320, 700, true);
   await new Promise(r => setTimeout(r, 200));
   await check('mobile 320: still no page-level horizontal overflow', () => document.documentElement.scrollWidth <= document.documentElement.clientWidth || document.documentElement.scrollWidth);
+  // FIX-COPILOT-PR2-001: Copilot review findings C5 and C6 on PR 2.
+  await viewport(1440, 900, false);
+  await new Promise(r => setTimeout(r, 200));
+  await check('C5: a refresh keeps the tab-strip scroll position when the user scrolled the selected tab out of view', async () => {
+    const withExtraRooms = () => {
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        if (args[0] !== '/api/snapshot') return original(...args);
+        const snap = await (await original(...args)).json();
+        const extra = Array.from({length: 14}, (_, i) => ({id: 'zz-extra-room-' + i, label: 'Extra room with a long label ' + i, source: 'department', members: [], counts: {people: 1, claimed: 0, awaiting_review: 1}, seats: [{seat_id: 'zz-extra-room-' + i + ':1-1', employee_id: null}]}));
+        snap.rooms = snap.rooms.concat(extra);
+        return new Response(JSON.stringify(snap), {status: 200, headers: {'Content-Type': 'application/json'}});
+      };
+    };
+    const original = withExtraRooms();
+    try {
+      history.replaceState(null, '', '#office/room=engineering'); await refresh();
+      const tabs = document.getElementById('room-tabs');
+      tabs.style.scrollBehavior = 'auto';
+      const selected = document.querySelector('#room-tabs [aria-selected="true"]');
+      const max = tabs.scrollWidth - tabs.clientWidth;
+      tabs.scrollLeft = max;
+      await new Promise(r => setTimeout(r, 100));
+      const before = tabs.scrollLeft;
+      const box = tabs.getBoundingClientRect(), sel = selected.getBoundingClientRect();
+      const selectedOutOfView = sel.right < box.left || sel.left > box.right;
+      await refresh();
+      await new Promise(r => setTimeout(r, 150));
+      const after = tabs.scrollLeft;
+      tabs.style.scrollBehavior = '';
+      return max > 50 && before > 50 && selectedOutOfView && Math.abs(after - before) <= 2 || [max, before, after, selectedOutOfView, selected && selected.id];
+    } finally { window.fetch = original; history.replaceState(null, '', '#office/room=engineering'); await refresh(); }
+  });
+  await check('C5: choosing another room still reveals its tab in the strip', async () => {
+    const withExtraRooms = () => {
+      const original = window.fetch;
+      window.fetch = async (...args) => {
+        if (args[0] !== '/api/snapshot') return original(...args);
+        const snap = await (await original(...args)).json();
+        const extra = Array.from({length: 14}, (_, i) => ({id: 'zz-extra-room-' + i, label: 'Extra room with a long label ' + i, source: 'department', members: [], counts: {people: 1, claimed: 0, awaiting_review: 1}, seats: [{seat_id: 'zz-extra-room-' + i + ':1-1', employee_id: null}]}));
+        snap.rooms = snap.rooms.concat(extra);
+        return new Response(JSON.stringify(snap), {status: 200, headers: {'Content-Type': 'application/json'}});
+      };
+    };
+    const original = withExtraRooms();
+    try {
+      history.replaceState(null, '', '#office/room=engineering'); await refresh();
+      const tabs = document.getElementById('room-tabs');
+      tabs.style.scrollBehavior = 'auto';
+      document.getElementById('room-tab-zz-extra-room-13').click();
+      await new Promise(r => setTimeout(r, 150));
+      const box = tabs.getBoundingClientRect(), tab = document.getElementById('room-tab-zz-extra-room-13').getBoundingClientRect();
+      tabs.style.scrollBehavior = '';
+      return location.hash === '#office/room=zz-extra-room-13' && tab.left >= box.left - 1 && tab.right <= box.right + 1 || [location.hash, tab.left, tab.right, box.left, box.right];
+    } finally { window.fetch = original; history.replaceState(null, '', '#office/room=engineering'); await refresh(); }
+  });
+  await viewport(1024, 320, false);
+  await new Promise(r => setTimeout(r, 250));
+  await check('C6: desktop pop-up on a short viewport fits the viewport and scrolls internally to Full telemetry', async () => {
+    WorkplaceRooms.closePop(false);
+    const engineering = document.getElementById('room-tab-engineering'); if (engineering) engineering.click();
+    await new Promise(r => setTimeout(r, 150));
+    const desk = document.querySelector('#desks .rm-seat[data-employee]');
+    if (!desk) return [location.hash, document.querySelectorAll('#desks .rm-seat').length, document.getElementById('room-panel').hidden];
+    desk.click();
+    await new Promise(r => setTimeout(r, 250));
+    const pop = document.getElementById('pop'), body = pop.querySelector('.rm-pop-body');
+    const rect = pop.getBoundingClientRect();
+    const fits = !pop.hidden && !pop.classList.contains('rm-sheet') && rect.top >= 0 && rect.bottom <= innerHeight + 0.5;
+    const scrollable = !!body && body.scrollHeight > body.clientHeight + 1;
+    if (body) body.scrollTop = body.scrollHeight;
+    await new Promise(r => setTimeout(r, 50));
+    const full = pop.querySelector('.rm-full'), f = full && full.getBoundingClientRect();
+    const reachable = !!f && f.bottom <= rect.bottom + 0.5 && f.top >= rect.top - 0.5;
+    const result = fits && scrollable && reachable || [pop.hidden, pop.classList.contains('rm-sheet'), rect.top, rect.bottom, innerHeight, body && body.scrollHeight, body && body.clientHeight, f && f.top, f && f.bottom];
+    WorkplaceRooms.closePop(false);
+    return result;
+  });
+  await viewport(1440, 900, false);
+  await new Promise(r => setTimeout(r, 250));
+  await check('C6: a closed pop-up stays hidden and a tall desktop viewport shows the whole pop-up without scrolling', async () => {
+    const pop = document.getElementById('pop');
+    const hiddenWhenClosed = pop.hidden && getComputedStyle(pop).display === 'none';
+    const engineering = document.getElementById('room-tab-engineering'); if (engineering) engineering.click();
+    await new Promise(r => setTimeout(r, 150));
+    const desk = document.querySelector('#desks .rm-seat[data-employee]');
+    if (!desk) return [location.hash, document.querySelectorAll('#desks .rm-seat').length, document.getElementById('room-panel').hidden];
+    desk.click();
+    await new Promise(r => setTimeout(r, 250));
+    const rect = pop.getBoundingClientRect(), body = pop.querySelector('.rm-pop-body');
+    const unscrolled = !!body && body.scrollHeight <= body.clientHeight + 1;
+    const side = pop.dataset.side, shown = !pop.hidden;
+    WorkplaceRooms.closePop(false);
+    return hiddenWhenClosed && shown && rect.bottom <= innerHeight && unscrolled && ['right', 'left', 'below'].includes(side) || [hiddenWhenClosed, shown, rect.bottom, innerHeight, unscrolled, side];
+  });
   await viewport(768, 1000, false);
   await new Promise(r => setTimeout(r, 200));
   await check('tablet 768: one module per row, no page overflow', () => document.documentElement.scrollWidth <= document.documentElement.clientWidth);

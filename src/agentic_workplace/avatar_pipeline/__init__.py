@@ -26,6 +26,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import sqlite3
 import struct
 import subprocess
@@ -33,7 +34,7 @@ import sys
 import tempfile
 import zlib
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from ..avatar_workflow import AvatarError, AvatarWorkflow, asset_bytes
@@ -52,9 +53,14 @@ _VERSION = re.compile(r"^GENERATOR_VERSION\s*=\s*['\"]([A-Za-z0-9._-]{1,40})['\"
 JOBS_DDL = """CREATE TABLE IF NOT EXISTS hire_sprite_jobs (
     id TEXT PRIMARY KEY, employee TEXT NOT NULL, generator_version TEXT NOT NULL,
     trigger TEXT NOT NULL CHECK(trigger IN ('hire','backfill')), event TEXT,
-    status TEXT NOT NULL CHECK(status IN ('queued','proposed','failed','skipped')),
+    status TEXT NOT NULL CHECK(status IN ('queued','running','proposed','failed','skipped')),
     attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, request TEXT, provenance TEXT,
-    created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(employee, generator_version))"""
+    created_at TEXT NOT NULL, updated_at TEXT NOT NULL, claim_token TEXT, claimed_at TEXT,
+    UNIQUE(employee, generator_version))"""
+JOB_COLUMNS = ("id", "employee", "generator_version", "trigger", "event", "status", "attempts", "last_error",
+               "request", "provenance", "created_at", "updated_at")
+CLAIM_LEASE_SECONDS = 900  # a 'running' claim older than this belonged to a worker that stopped; it may be reclaimed
+
 
 
 class PipelineError(RuntimeError):
@@ -164,16 +170,32 @@ def idle_svg(seated_png, label):
 
 
 def place(target, data):
-    """Write once; an existing file must already hold identical bytes (never overwrite)."""
+    """Write once; an existing file must already hold identical bytes (never overwrite).
+
+    The bytes are written and flushed to a temporary file in the same directory, then published
+    with a hard link, which fails if the target already exists. An interrupted write therefore
+    never leaves a partial file at the final name, so a retry can still succeed.
+    """
     target.parent.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
+    temporary = Path(temporary)
     try:
-        with open(target, "xb") as stream:
+        with os.fdopen(handle, "wb") as stream:
             stream.write(data)
-        return True
-    except FileExistsError:
-        if target.read_bytes() != data:
-            raise PipelineError(f"Refusing to overwrite a different existing file: {target.name}")
-        return False
+            stream.flush()
+            os.fsync(stream.fileno())
+        try:
+            os.link(temporary, target)
+            return True
+        except FileExistsError:
+            if target.read_bytes() != data:
+                raise PipelineError(f"Refusing to overwrite a different existing file: {target.name}")
+            return False
+    finally:
+        try:
+            temporary.unlink()
+        except FileNotFoundError:
+            pass
 
 
 class HireSpritePipeline:
@@ -196,7 +218,7 @@ class HireSpritePipeline:
         db.row_factory = sqlite3.Row
         try:
             db.execute("BEGIN IMMEDIATE")
-            db.execute(JOBS_DDL)
+            self._ensure_jobs_table(db)
             yield db
             db.commit()
         except BaseException:
@@ -204,6 +226,23 @@ class HireSpritePipeline:
             raise
         finally:
             db.close()
+
+    @staticmethod
+    def _ensure_jobs_table(db):
+        """Create the jobs table, upgrading an earlier table that has no 'running' claim state."""
+        db.execute(JOBS_DDL)
+        columns = {row[1] for row in db.execute("PRAGMA table_info(hire_sprite_jobs)")}
+        if {"claim_token", "claimed_at"} <= columns:
+            return
+        # SQLite cannot alter a CHECK constraint: rebuild the table and keep every row.
+        db.execute("ALTER TABLE hire_sprite_jobs RENAME TO hire_sprite_jobs_before_claims")
+        db.execute(JOBS_DDL)
+        names = ", ".join(JOB_COLUMNS)
+        db.execute(f"INSERT INTO hire_sprite_jobs({names}) SELECT {names} FROM hire_sprite_jobs_before_claims")
+        db.execute("DROP TABLE hire_sprite_jobs_before_claims")
+
+    def _lease_cutoff(self):
+        return (datetime.now(timezone.utc) - timedelta(seconds=CLAIM_LEASE_SECONDS)).isoformat()
 
     def generator_version(self):
         return kit_version(self.kit)
@@ -242,7 +281,9 @@ class HireSpritePipeline:
         """Detect new hires and process every queued job. Never raises for a single job."""
         self.detect()
         with self.transaction() as db:
-            queued = [r["id"] for r in db.execute("SELECT id FROM hire_sprite_jobs WHERE status='queued' ORDER BY created_at, id")]
+            queued = [r["id"] for r in db.execute(
+                "SELECT id FROM hire_sprite_jobs WHERE status='queued' OR (status='running' AND (claimed_at IS NULL OR claimed_at<?)) "
+                "ORDER BY created_at, id", (self._lease_cutoff(),))]
         return [self.process(job) for job in queued]
 
     def retry(self):
@@ -280,13 +321,21 @@ class HireSpritePipeline:
             pass
         return False
 
-    def _finish(self, job, status, **values):
+    def _finish(self, job, status, claim, **values):
+        """Record the outcome only while this worker still holds the job's claim. Returns False for a stale worker."""
         with self.transaction() as db:
-            db.execute("UPDATE hire_sprite_jobs SET status=?, attempts=attempts+1, last_error=?, request=COALESCE(?,request), "
-                       "provenance=COALESCE(?,provenance), updated_at=? WHERE id=?",
-                       (status, values.get("error"), values.get("request"),
-                        json.dumps(values["provenance"], sort_keys=True) if values.get("provenance") else None,
-                        timestamp(), job))
+            changed = db.execute("UPDATE hire_sprite_jobs SET status=?, attempts=attempts+1, last_error=?, request=COALESCE(?,request), "
+                                 "provenance=COALESCE(?,provenance), updated_at=?, claim_token=NULL, claimed_at=NULL "
+                                 "WHERE id=? AND status='running' AND claim_token=?",
+                                 (status, values.get("error"), values.get("request"),
+                                  json.dumps(values["provenance"], sort_keys=True) if values.get("provenance") else None,
+                                  timestamp(), job, claim)).rowcount
+            return changed == 1
+
+    def _current(self, job, employee):
+        with self.transaction() as db:
+            row = db.execute("SELECT status FROM hire_sprite_jobs WHERE id=?", (job,)).fetchone()
+        return {"job": job, "employee": employee, "status": row["status"] if row else "missing", "changed": False, "stale": True}
 
     def process(self, job):
         """Generate and propose one job. Failures are recorded on the job, never raised."""
@@ -297,14 +346,25 @@ class HireSpritePipeline:
             row = dict(row)
             if row["status"] in ("proposed", "skipped"):
                 return {"job": job, "employee": row["employee"], "status": row["status"], "changed": False}
+            # Claim the job before releasing the write lock so an overlapping run(), on_hire() or retry()
+            # cannot generate the same job. A 'running' claim is taken over only after its lease expires.
+            claim, now = secrets.token_hex(16), timestamp()
+            claimed = db.execute(
+                "UPDATE hire_sprite_jobs SET status='running', claim_token=?, claimed_at=?, updated_at=? WHERE id=? AND "
+                "(status IN ('queued','failed') OR (status='running' AND (claimed_at IS NULL OR claimed_at<?)))",
+                (claim, now, now, job, self._lease_cutoff())).rowcount
+            if claimed != 1:
+                return {"job": job, "employee": row["employee"], "status": row["status"], "changed": False, "reason": "claimed-by-another-worker"}
             person = db.execute("SELECT definition, status FROM employees WHERE id=?", (row["employee"],)).fetchone()
             approved = self._approved(db, row["employee"])
         try:
             if person is None or person["status"] != "active":
-                self._finish(job, "skipped", error="employee-not-active")
+                if not self._finish(job, "skipped", claim, error="employee-not-active"):
+                    return self._current(job, row["employee"])
                 return {"job": job, "employee": row["employee"], "status": "skipped", "reason": "employee-not-active"}
             if approved:
-                self._finish(job, "skipped", error="approved-avatar-exists")
+                if not self._finish(job, "skipped", claim, error="approved-avatar-exists"):
+                    return self._current(job, row["employee"])
                 return {"job": job, "employee": row["employee"], "status": "skipped", "reason": "approved-avatar-exists"}
             definition = json.loads(person["definition"])
             provenance = self._generate(row, definition)
@@ -312,12 +372,14 @@ class HireSpritePipeline:
             self.workflow.request(request, row["employee"], self.artist, "owner", provenance["notes"], kind="onboarding")
             self.workflow.fulfill(request, self.artist, provenance["outputs"]["idle"]["path"])
             provenance["job_status"] = "proposed"
-            self._finish(job, "proposed", request=request, provenance=provenance)
+            if not self._finish(job, "proposed", claim, request=request, provenance=provenance):
+                return self._current(job, row["employee"])
             return {"job": job, "employee": row["employee"], "status": "proposed", "request": request, "changed": True}
         except Exception as exc:
             message = f"{type(exc).__name__}: {exc}"[:MAX_ERROR]
             try:
-                self._finish(job, "failed", error=message)
+                if not self._finish(job, "failed", claim, error=message):
+                    return self._current(job, row["employee"])
             except Exception:
                 pass
             return {"job": job, "employee": row["employee"], "status": "failed", "error": message}

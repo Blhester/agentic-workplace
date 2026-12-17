@@ -556,7 +556,9 @@ const WorkplaceRooms = (() => {
       tab.onkeydown = keydown;
       fragment.append(tab);
     }
+    const keptScroll = tabs.scrollLeft;
     tabs.replaceChildren(fragment);
+    tabs.scrollLeft = keptScroll;  // rebuilding the tabs must not move a strip the user scrolled
     strip.hidden = false; stage.hidden = false; head.hidden = false; empty.hidden = true;
     panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', 'room-tab-' + target);
     const room = list.find(item => item.id === target), counts = room.counts || {};
@@ -566,7 +568,9 @@ const WorkplaceRooms = (() => {
       plural(room.seats.filter(seat => !seat || !seat.employee_id).length, 'vacant seat')].filter(Boolean)) head.append(el('span', '· ' + part, 'rm-roomhead-part'));
     renderSeats(room, desks);
     if (tabFocused && !tabs.contains(document.activeElement)) { const tab = document.getElementById('room-tab-' + target); if (tab) tab.focus({preventScroll: true}); }
-    reveal(document.getElementById('room-tab-' + target)); updateScroll();
+    // Only reveal the selected tab when the selection changes; a 5-second poll must keep the user's scroll position.
+    if (target !== previous) reveal(document.getElementById('room-tab-' + target));
+    updateScroll();
     if (state.popFor) {
       const desk = deskFor(state.popFor);
       if (!desk || !employeeOf(state.popFor)) closePop(false); else buildPop(state.popFor, room, false);
@@ -731,6 +735,11 @@ const WorkplaceRooms = (() => {
     const full = el('button', 'Full telemetry →', 'rm-full'); full.type = 'button'; full.dataset.popKey = 'full';
     full.onclick = () => { closePop(false); const pane = document.getElementById('details'); if (pane) { pane.tabIndex = -1; pane.scrollIntoView({block: 'start'}); pane.focus({preventScroll: true}); } };
     foot.append(asOf, full); pop.append(foot);
+    // Desktop pop-ups taller than the viewport scroll inside this wrapper, so the decorative pointer is not clipped.
+    const body = el('div', undefined, 'rm-pop-body');
+    while (pop.firstChild) body.append(pop.firstChild);
+    pop.append(body);
+    pop.scrollTop = 0; body.scrollTop = 0;
     pop.hidden = false;
     const desk = deskFor(id); if (desk) desk.setAttribute('aria-expanded', 'true');
     place();

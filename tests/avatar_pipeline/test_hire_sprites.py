@@ -6,7 +6,9 @@ owner approval, and never touches a live organization or the repository assets.
 """
 import hashlib
 import json
+import os
 import shutil
+import threading
 import sqlite3
 import struct
 import tempfile
@@ -200,6 +202,157 @@ class HireSpriteTests(Fixture):
         self.assertEqual([], calls)
         self.assertEqual(before, self.database.read_bytes())
         self.assertFalse((self.assets / "generated").exists())
+
+
+    # FIX-COPILOT-PR2-001: Copilot review findings C3 and C7 on PR 2.
+
+    def test_overlapping_slow_failure_cannot_overwrite_a_concurrent_success(self):
+        self.hire("emp-8801", "QA Engineer", "Quality")
+        claimed, release = threading.Event(), threading.Event()
+        original = HireSpritePipeline._compose
+
+        def slow_failure(pipeline, employee, role, department):
+            claimed.set()
+            release.wait(20)
+            raise avatar_pipeline.PipelineError("compositor unavailable")
+
+        HireSpritePipeline._compose = slow_failure
+        try:
+            slow = {}
+            worker = threading.Thread(target=lambda: slow.setdefault("result", self.pipeline().run()))
+            worker.start()
+            self.assertTrue(claimed.wait(20))
+            # The slow worker holds the claim, so the healthy worker must not generate or finish the job.
+            self.assertEqual([], self.pipeline().run())  # a job claimed by a live worker is not picked up
+            blocked = self.pipeline().on_hire('emp-8801')
+            self.assertEqual(("running", False), (blocked["status"], blocked["changed"]))
+            self.assertEqual("running", self.rows("SELECT status FROM hire_sprite_jobs")[0]["status"])
+            release.set()
+            worker.join(30)
+        finally:
+            HireSpritePipeline._compose = original
+            release.set()
+        [failed] = slow["result"]
+        self.assertEqual("failed", failed["status"])
+        [retried] = self.pipeline().retry()
+        self.assertEqual("proposed", retried["status"])
+        [job] = self.rows("SELECT status, claim_token FROM hire_sprite_jobs")
+        self.assertEqual(("proposed", None), (job["status"], job["claim_token"]))
+
+    def test_stale_worker_cannot_change_a_job_another_worker_finished(self):
+        self.hire("emp-8802", "QA Engineer", "Quality")
+        self.pipeline().detect()
+        [job_id] = [row["id"] for row in self.rows("SELECT id FROM hire_sprite_jobs")]
+        claimed, release = threading.Event(), threading.Event()
+        original = HireSpritePipeline._compose
+
+        def slow_failure(pipeline, employee, role, department):
+            claimed.set()
+            release.wait(20)
+            raise avatar_pipeline.PipelineError("compositor unavailable")
+
+        HireSpritePipeline._compose = slow_failure
+        try:
+            slow = {}
+            worker = threading.Thread(target=lambda: slow.setdefault("result", self.pipeline().process(job_id)))
+            worker.start()
+            self.assertTrue(claimed.wait(20))
+            # The slow worker stopped reporting progress long ago: its lease expires and another worker takes over.
+            db = sqlite3.connect(self.database)
+            try:
+                db.execute("UPDATE hire_sprite_jobs SET claimed_at='2000-01-01T00:00:00+00:00' WHERE id=?", (job_id,))
+                db.commit()
+            finally:
+                db.close()
+            HireSpritePipeline._compose = original
+            [taken] = self.pipeline().run()
+            self.assertEqual("proposed", taken["status"])
+            release.set()
+            worker.join(30)
+        finally:
+            HireSpritePipeline._compose = original
+            release.set()
+        self.assertEqual("proposed", slow["result"]["status"])
+        self.assertTrue(slow["result"].get("stale"))
+        [job] = self.rows("SELECT status, last_error, request FROM hire_sprite_jobs")
+        self.assertEqual("proposed", job["status"])
+        self.assertIsNone(job["last_error"])
+        self.assertEqual([("proposed",)], [(r["status"],) for r in self.requests()])
+
+    def test_interrupted_write_leaves_no_partial_asset_and_retry_succeeds(self):
+        self.hire("emp-8803", "Technical Writer", "Docs")
+        original = avatar_pipeline.os.fdopen
+        state = {"failed": False}
+
+        class PartialWriter:
+            def __init__(self, stream):
+                self.stream = stream
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                self.stream.close()
+                return False
+
+            def write(self, data):
+                self.stream.write(data[:len(data) // 2])
+                self.stream.flush()
+                state["failed"] = True
+                raise OSError("simulated crash mid-write")
+
+        def fdopen(handle, mode="r", *args, **kwargs):
+            stream = original(handle, mode, *args, **kwargs)
+            if mode == "wb" and not state["failed"]:
+                return PartialWriter(stream)
+            return stream
+
+        avatar_pipeline.os.fdopen = fdopen
+        try:
+            [first] = self.pipeline().run()
+        finally:
+            avatar_pipeline.os.fdopen = original
+        self.assertEqual("failed", first["status"])
+        self.assertIn("simulated crash", first["error"])
+        leftovers = [p.name for p in self.assets.rglob("*") if p.is_file()]
+        self.assertEqual([], leftovers)
+        [retried] = self.pipeline().retry()
+        self.assertEqual("proposed", retried["status"])
+        self.assertEqual([], [p.name for p in self.assets.rglob("*.tmp")])
+        target = self.assets / "generated/emp-8803/rooms-kit-2/emp-8803-seated.png"
+        self.assertEqual((96, 96), png_size(target.read_bytes()))
+
+    def test_place_keeps_identical_files_and_refuses_different_ones(self):
+        folder = Path(self.temp.name) / "place"
+        target = folder / "asset.bin"
+        self.assertTrue(avatar_pipeline.place(target, b"same bytes"))
+        self.assertFalse(avatar_pipeline.place(target, b"same bytes"))
+        with self.assertRaises(avatar_pipeline.PipelineError):
+            avatar_pipeline.place(target, b"other bytes")
+        self.assertEqual(b"same bytes", target.read_bytes())
+        self.assertEqual(["asset.bin"], sorted(p.name for p in folder.iterdir()))
+
+    def test_jobs_table_from_before_claims_is_upgraded_and_keeps_rows(self):
+        db = sqlite3.connect(self.database)
+        try:
+            db.execute("""CREATE TABLE hire_sprite_jobs (
+                id TEXT PRIMARY KEY, employee TEXT NOT NULL, generator_version TEXT NOT NULL,
+                trigger TEXT NOT NULL CHECK(trigger IN ('hire','backfill')), event TEXT,
+                status TEXT NOT NULL CHECK(status IN ('queued','proposed','failed','skipped')),
+                attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, request TEXT, provenance TEXT,
+                created_at TEXT NOT NULL, updated_at TEXT NOT NULL, UNIQUE(employee, generator_version))""")
+            db.execute("INSERT INTO hire_sprite_jobs(id,employee,generator_version,trigger,status,attempts,created_at,updated_at) "
+                       "VALUES ('sprite-old','emp-0001','rooms-kit-2','hire','proposed',1,'2026-01-01','2026-01-01')")
+            db.commit()
+        finally:
+            db.close()
+        self.hire("emp-8804", "Audio Engineer", "Audio")
+        results = self.pipeline().run()
+        self.assertEqual(["proposed"], [r["status"] for r in results])
+        jobs = {row["id"]: row for row in self.rows("SELECT * FROM hire_sprite_jobs")}
+        self.assertEqual("proposed", jobs["sprite-old"]["status"])
+        self.assertEqual(2, len(jobs))
+        self.assertIn("claim_token", jobs["sprite-old"])
 
 
 class KitPinTests(Fixture):
