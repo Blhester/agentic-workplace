@@ -166,6 +166,11 @@ def parser():
         elif name == "submit":
             command.add_argument("--evidence-file", required=True)
             command.add_argument("--artifact-worktree", help="Bind committed deliverables in this project worktree for independent automated review")
+    for name in ("session-predict", "session-host-report", "session-usage-report", "session-outcome-report"):
+        command = commands.add_parser(name)
+        command.add_argument("--session", required=True)
+        command.add_argument("--file", required=True, help="UTF-8 YAML report (see docs/telemetry/README.md)")
+    commands.add_parser("session-telemetry").add_argument("--session", required=True)
     review = commands.add_parser("review")
     for name in ("project", "task", "reviewer", "evidence-file"):
         review.add_argument(f"--{name}", required=True)
@@ -318,6 +323,14 @@ def run(args):
         return Mail(engine).status(args.sender, args.message)
     if command == "message-wakeups":
         return Mail(engine).wakeups(args.recipient)
+    if command.startswith("session-"):
+        from .telemetry import Telemetry
+        telemetry = Telemetry(engine)
+        if command == "session-telemetry":
+            return telemetry.show(args.session)
+        handler = {"session-predict": telemetry.predict, "session-host-report": telemetry.host,
+                   "session-usage-report": telemetry.usage, "session-outcome-report": telemetry.outcome}[command]
+        return handler(args.session, read_yaml(args.file))
     if command == "claim":
         return engine.claim(args.project, args.task, args.employee)
     if command == "task-show":

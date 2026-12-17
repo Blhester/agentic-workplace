@@ -29,26 +29,20 @@
       <div id="snapshot-notice" class="snapshot-notice" role="status">Connecting to organization records…</div>
       <div class="grid">
         <section class="panel office-panel" aria-labelledby="office-title">
-          <div class="panel-head"><div><span class="eyebrow">THE OFFICE</span><h2 id="office-title">Your workplace</h2><p>Select a teammate to see their work.</p></div><span class="badge" id="data-badge">CONNECTING</span></div>
-          <p class="scene-hint">Scroll sideways to explore the whole office.</p>
-          <div class="scene-wrap" tabindex="0" aria-label="Office scene; use arrow keys to scroll horizontally">
-            <div class="scene">
-              <svg class="office-backdrop" viewBox="0 0 800 450" aria-hidden="true" focusable="false">
-                <defs><pattern id="floor" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 L40 0 L80 20 L40 40 Z" fill="#e6d9c6" stroke="#d8c8b1" stroke-width="1.4"/></pattern></defs>
-                <path d="M400 80 L750 255 L400 430 L50 255 Z" fill="#b9c7b5" transform="translate(0 12)"/>
-                <path d="M400 80 L750 255 L400 430 L50 255 Z" fill="url(#floor)" stroke="#8da793" stroke-width="9"/>
-                <path d="M50 255 L50 150 L400 -25 L400 80 Z" fill="#a7bdab" stroke="#829d89" stroke-width="7"/>
-                <path d="M400 80 L400 -25 L750 150 L750 255 Z" fill="#b4c7b3" stroke="#829d89" stroke-width="7"/>
-                <path d="M106 178 L106 219 L175 184 L175 143 Z M206 128 L206 169 L275 134 L275 93 Z" fill="#d6edeb" stroke="#f6f4e9" stroke-width="7"/>
-                <path d="M520 76 L590 111 L590 166 L520 131 Z" fill="#779581" stroke="#e8eee0" stroke-width="5"/>
-                <path d="M550 102 L570 112 M550 113 L570 123" stroke="#d5e6d1" stroke-width="4"/>
-                <path d="M630 176 L667 194 L667 233 L630 214 Z" fill="#849b82"/><path d="M625 176 Q648 141 671 189 Q652 178 646 205 Q638 178 625 176" fill="#668d6d"/>
-                <text x="397" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#eff5ec" letter-spacing="3">THE WORKSPACE</text>
-              </svg>
-              <div id="desks" class="desks" aria-label="Employees in the office"></div>
-            </div>
+          <div class="panel-head"><div><span class="eyebrow">THE OFFICE</span><h2 id="office-title">Your workplace</h2><p>Choose a room, then select a teammate to open their character stats.</p></div><span class="badge" id="data-badge">CONNECTING</span></div>
+          <div id="room-strip" class="rm-strip" hidden>
+            <button id="room-prev" class="rm-scroll" type="button" tabindex="-1" aria-label="Previous rooms" hidden><span aria-hidden="true">‹</span></button>
+            <div id="room-tabs" class="rm-tabs" role="tablist" aria-label="Office rooms"></div>
+            <button id="room-next" class="rm-scroll" type="button" tabindex="-1" aria-label="Next rooms" hidden><span aria-hidden="true">›</span></button>
           </div>
-          <div class="scene-footer"><span><i class="key active"></i> Claimed task</span><span><i class="key idle"></i> No claimed task</span><small>Claimed does not mean executing</small></div>
+          <div id="room-panel" class="rm-panel" tabindex="-1">
+            <div id="room-head" class="rm-roomhead" hidden></div>
+            <div id="room-notice" class="rm-notice" role="note" hidden></div>
+            <div id="room-stage" class="rm-stage" hidden><div id="desks" class="desks rm-modules" aria-label="Employees in this room"></div></div>
+            <p id="room-empty" class="rm-empty">Workplace data is unavailable. Retrying.</p>
+          </div>
+          <div id="room-live" class="rm-sr" aria-live="polite" aria-atomic="true"></div>
+          <div class="scene-footer"><span class="rm-key"><span class="rm-key-item"><span aria-hidden="true">▶</span> Claimed</span><span class="rm-key-item"><span aria-hidden="true">◆</span> Awaiting review</span><span class="rm-key-item"><span aria-hidden="true">○</span> No claim</span><span class="rm-key-item"><span class="rm-key-vacant" aria-hidden="true"></span> Vacant seat</span></span><span id="presence-key" class="tm-key" hidden><span class="tm-key-item"><span aria-hidden="true">◆</span> Host reported</span><span class="tm-key-item"><span aria-hidden="true">◇</span> Host not reported</span><span class="tm-key-item"><span aria-hidden="true">◈</span> Stale report</span></span><small>Claimed does not mean executing · statuses and host badges are recorded, not live process checks</small></div>
         </section>
         <section class="panel detail" aria-labelledby="team-title">
           <div class="panel-head"><div><span class="eyebrow">TEAM DIRECTORY</span><h2 id="team-title">Meet the team</h2><p>Choose a person to inspect their work.</p></div></div>
@@ -86,6 +80,7 @@
 <p id="learn-count" class="learn-disclosure" aria-live="polite"></p><div id="learn-retrieval" class="learn-disclosure" hidden></div>
 <div class="learn-layout"><div id="learn-list" class="history-list" aria-label="Learning records"></div><div id="learn-detail" class="history-detail" tabindex="-1" aria-live="polite">Select a record to inspect its lineage.</div></div>
 <details class="learn-coverage"><summary>Source coverage and observation limits</summary><p>Markdown and SQLite are read separately; this is not a globally atomic snapshot. Missing sources are not proof of zero records. Assessment dates are unavailable.</p><div id="learn-coverage"></div></details></section></section>
+      <div id="pop" class="rm-pop" role="dialog" aria-modal="false" hidden></div>
       <footer>WORKPLACE <span>Read-only view · No model calls for visualization</span></footer>
     </main>
   </div>

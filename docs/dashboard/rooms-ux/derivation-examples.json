@@ -1,0 +1,838 @@
+{
+  "contract": "room-grouping-tabs-v2.md",
+  "basis": "department-then-role",
+  "cases": [
+    {
+      "id": "current-organization",
+      "description": "This organization's registered active employees on 2026-12-16 (read-only snapshot of employee records). Illustrative: the live records, not this file, decide rooms.",
+      "employees": [
+        {
+          "id": "emp-0001",
+          "name": "Oliver",
+          "role": "Project Planner",
+          "department": "Planning",
+          "status": "active"
+        },
+        {
+          "id": "emp-0002",
+          "name": "Alex",
+          "role": "Software Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0003",
+          "name": "Maya",
+          "role": "Pixel Artist and Animator",
+          "department": "Art",
+          "status": "active"
+        },
+        {
+          "id": "emp-0004",
+          "name": "Quinn",
+          "role": "Quality Assurance Engineer",
+          "department": "Quality",
+          "status": "active"
+        },
+        {
+          "id": "emp-0005",
+          "name": "Riley",
+          "role": "Character Art and Animation QA Engineer",
+          "department": "Quality",
+          "status": "active"
+        },
+        {
+          "id": "emp-0006",
+          "name": "Jordan",
+          "role": "Multiplayer Networking Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0007",
+          "name": "Sam",
+          "role": "Unity Gameplay and Presentation Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0008",
+          "name": "Avery",
+          "role": "Lead Game Designer",
+          "department": "Game Design",
+          "status": "active"
+        },
+        {
+          "id": "emp-0009",
+          "name": "Morgan",
+          "role": "Gameplay Animator",
+          "department": "Animation",
+          "status": "active"
+        },
+        {
+          "id": "emp-0010",
+          "name": "Ellis",
+          "role": "Game Sound Engineer",
+          "department": "Audio",
+          "status": "active"
+        },
+        {
+          "id": "emp-0011",
+          "name": "Rowan",
+          "role": "Senior 3D Character Modeler",
+          "department": "Art",
+          "status": "active"
+        },
+        {
+          "id": "emp-0012",
+          "name": "Casey",
+          "role": "Game UI/UX Developer",
+          "department": "Design",
+          "status": "active"
+        },
+        {
+          "id": "emp-0013",
+          "name": "Sienna",
+          "role": "Character Texture and Materials Artist",
+          "department": "Art",
+          "status": "active"
+        },
+        {
+          "id": "emp-0014",
+          "name": "Nico",
+          "role": "Systems Designer",
+          "department": "Game Design",
+          "status": "active"
+        }
+      ],
+      "expected_rooms": [
+        {
+          "id": "animation",
+          "label": "Animation",
+          "source": "department",
+          "members": [
+            "emp-0009"
+          ],
+          "seats": [
+            {
+              "seat_id": "animation:1-1",
+              "employee_id": "emp-0009"
+            },
+            {
+              "seat_id": "animation:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "animation:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "animation:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "art",
+          "label": "Art",
+          "source": "department",
+          "members": [
+            "emp-0003",
+            "emp-0011",
+            "emp-0013"
+          ],
+          "seats": [
+            {
+              "seat_id": "art:1-1",
+              "employee_id": "emp-0003"
+            },
+            {
+              "seat_id": "art:1-2",
+              "employee_id": "emp-0011"
+            },
+            {
+              "seat_id": "art:1-3",
+              "employee_id": "emp-0013"
+            },
+            {
+              "seat_id": "art:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "audio",
+          "label": "Audio",
+          "source": "department",
+          "members": [
+            "emp-0010"
+          ],
+          "seats": [
+            {
+              "seat_id": "audio:1-1",
+              "employee_id": "emp-0010"
+            },
+            {
+              "seat_id": "audio:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "audio:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "audio:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "design",
+          "label": "Design",
+          "source": "department",
+          "members": [
+            "emp-0012"
+          ],
+          "seats": [
+            {
+              "seat_id": "design:1-1",
+              "employee_id": "emp-0012"
+            },
+            {
+              "seat_id": "design:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "design:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "design:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "engineering",
+          "label": "Engineering",
+          "source": "department",
+          "members": [
+            "emp-0002",
+            "emp-0006",
+            "emp-0007"
+          ],
+          "seats": [
+            {
+              "seat_id": "engineering:1-1",
+              "employee_id": "emp-0002"
+            },
+            {
+              "seat_id": "engineering:1-2",
+              "employee_id": "emp-0006"
+            },
+            {
+              "seat_id": "engineering:1-3",
+              "employee_id": "emp-0007"
+            },
+            {
+              "seat_id": "engineering:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "game-design",
+          "label": "Game Design",
+          "source": "department",
+          "members": [
+            "emp-0008",
+            "emp-0014"
+          ],
+          "seats": [
+            {
+              "seat_id": "game-design:1-1",
+              "employee_id": "emp-0008"
+            },
+            {
+              "seat_id": "game-design:1-2",
+              "employee_id": "emp-0014"
+            },
+            {
+              "seat_id": "game-design:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "game-design:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "planning",
+          "label": "Planning",
+          "source": "department",
+          "members": [
+            "emp-0001"
+          ],
+          "seats": [
+            {
+              "seat_id": "planning:1-1",
+              "employee_id": "emp-0001"
+            },
+            {
+              "seat_id": "planning:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "planning:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "planning:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "quality",
+          "label": "Quality",
+          "source": "department",
+          "members": [
+            "emp-0004",
+            "emp-0005"
+          ],
+          "seats": [
+            {
+              "seat_id": "quality:1-1",
+              "employee_id": "emp-0004"
+            },
+            {
+              "seat_id": "quality:1-2",
+              "employee_id": "emp-0005"
+            },
+            {
+              "seat_id": "quality:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "quality:1-4",
+              "employee_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloned-sales-support-web",
+      "description": "A differently structured organization of customer representatives and website designers; must produce its own tabs with no code change.",
+      "employees": [
+        {
+          "id": "emp-0001",
+          "name": "Planner",
+          "role": "Project Planner",
+          "department": "Operations",
+          "status": "active"
+        },
+        {
+          "id": "emp-0002",
+          "name": "Dana",
+          "role": "Customer Support Representative",
+          "department": "Support",
+          "status": "active"
+        },
+        {
+          "id": "emp-0003",
+          "name": "Lee",
+          "role": "Customer Support Representative",
+          "department": "  support ",
+          "status": "active"
+        },
+        {
+          "id": "emp-0004",
+          "name": "Kim",
+          "role": "Account Executive",
+          "department": "Sales",
+          "status": "active"
+        },
+        {
+          "id": "emp-0005",
+          "name": "Pat",
+          "role": "Website Designer",
+          "department": "Web Design",
+          "status": "active"
+        },
+        {
+          "id": "emp-0006",
+          "name": "Rae",
+          "role": "Front-end Web Designer",
+          "department": "Web  Design",
+          "status": "active"
+        },
+        {
+          "id": "emp-0007",
+          "name": "Sky",
+          "role": "Website Designer",
+          "department": null,
+          "status": "active"
+        },
+        {
+          "id": "emp-0008",
+          "name": "Tao",
+          "role": "",
+          "department": "",
+          "status": "active"
+        },
+        {
+          "id": "emp-0009",
+          "name": "Former",
+          "role": "Customer Success Manager",
+          "department": "Customer Success",
+          "status": "inactive"
+        }
+      ],
+      "expected_rooms": [
+        {
+          "id": "operations",
+          "label": "Operations",
+          "source": "department",
+          "members": [
+            "emp-0001"
+          ],
+          "seats": [
+            {
+              "seat_id": "operations:1-1",
+              "employee_id": "emp-0001"
+            },
+            {
+              "seat_id": "operations:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "operations:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "operations:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "sales",
+          "label": "Sales",
+          "source": "department",
+          "members": [
+            "emp-0004"
+          ],
+          "seats": [
+            {
+              "seat_id": "sales:1-1",
+              "employee_id": "emp-0004"
+            },
+            {
+              "seat_id": "sales:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "sales:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "sales:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "support",
+          "label": "Support",
+          "source": "department",
+          "members": [
+            "emp-0002",
+            "emp-0003"
+          ],
+          "seats": [
+            {
+              "seat_id": "support:1-1",
+              "employee_id": "emp-0002"
+            },
+            {
+              "seat_id": "support:1-2",
+              "employee_id": "emp-0003"
+            },
+            {
+              "seat_id": "support:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "support:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "web-design",
+          "label": "Web Design",
+          "source": "department",
+          "members": [
+            "emp-0005",
+            "emp-0006"
+          ],
+          "seats": [
+            {
+              "seat_id": "web-design:1-1",
+              "employee_id": "emp-0005"
+            },
+            {
+              "seat_id": "web-design:1-2",
+              "employee_id": "emp-0006"
+            },
+            {
+              "seat_id": "web-design:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "web-design:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "website-designer",
+          "label": "Website Designer",
+          "source": "role",
+          "members": [
+            "emp-0007"
+          ],
+          "seats": [
+            {
+              "seat_id": "website-designer:1-1",
+              "employee_id": "emp-0007"
+            },
+            {
+              "seat_id": "website-designer:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "website-designer:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "website-designer:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "unassigned",
+          "label": "Unassigned",
+          "source": "unassigned",
+          "members": [
+            "emp-0008"
+          ],
+          "seats": [
+            {
+              "seat_id": "unassigned:1-1",
+              "employee_id": "emp-0008"
+            },
+            {
+              "seat_id": "unassigned:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned:1-4",
+              "employee_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edge-cases",
+      "description": "Slug collisions, the reserved unassigned id, accents, case and whitespace variants, role fallback, more than four members, and no department or role.",
+      "employees": [
+        {
+          "id": "emp-0001",
+          "role": "Researcher",
+          "department": "R&D",
+          "status": "active"
+        },
+        {
+          "id": "emp-0002",
+          "role": "Researcher",
+          "department": "R-D",
+          "status": "active"
+        },
+        {
+          "id": "emp-0003",
+          "role": "Coordinator",
+          "department": "Unassigned",
+          "status": "active"
+        },
+        {
+          "id": "emp-0004",
+          "role": "Analyst",
+          "department": "Études",
+          "status": "active"
+        },
+        {
+          "id": "emp-0005",
+          "role": "Support Engineer",
+          "department": null,
+          "status": "active"
+        },
+        {
+          "id": "emp-0006",
+          "role": "support engineer",
+          "department": "   ",
+          "status": "active"
+        },
+        {
+          "id": "emp-0007",
+          "role": "Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0008",
+          "role": "Engineer",
+          "department": "engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0009",
+          "role": "Engineer",
+          "department": "ENGINEERING",
+          "status": "active"
+        },
+        {
+          "id": "emp-0010",
+          "role": "Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0011",
+          "role": "Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0012",
+          "role": null,
+          "department": null,
+          "status": "active"
+        }
+      ],
+      "expected_rooms": [
+        {
+          "id": "engineering",
+          "label": "Engineering",
+          "source": "department",
+          "members": [
+            "emp-0007",
+            "emp-0008",
+            "emp-0009",
+            "emp-0010",
+            "emp-0011"
+          ],
+          "seats": [
+            {
+              "seat_id": "engineering:1-1",
+              "employee_id": "emp-0007"
+            },
+            {
+              "seat_id": "engineering:1-2",
+              "employee_id": "emp-0008"
+            },
+            {
+              "seat_id": "engineering:1-3",
+              "employee_id": "emp-0009"
+            },
+            {
+              "seat_id": "engineering:1-4",
+              "employee_id": "emp-0010"
+            },
+            {
+              "seat_id": "engineering:2-1",
+              "employee_id": "emp-0011"
+            },
+            {
+              "seat_id": "engineering:2-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "engineering:2-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "engineering:2-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "r-d-dacc7c16",
+          "label": "R&D",
+          "source": "department",
+          "members": [
+            "emp-0001"
+          ],
+          "seats": [
+            {
+              "seat_id": "r-d-dacc7c16:1-1",
+              "employee_id": "emp-0001"
+            },
+            {
+              "seat_id": "r-d-dacc7c16:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "r-d-dacc7c16:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "r-d-dacc7c16:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "r-d-e851bd10",
+          "label": "R-D",
+          "source": "department",
+          "members": [
+            "emp-0002"
+          ],
+          "seats": [
+            {
+              "seat_id": "r-d-e851bd10:1-1",
+              "employee_id": "emp-0002"
+            },
+            {
+              "seat_id": "r-d-e851bd10:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "r-d-e851bd10:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "r-d-e851bd10:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "support-engineer",
+          "label": "Support Engineer",
+          "source": "role",
+          "members": [
+            "emp-0005",
+            "emp-0006"
+          ],
+          "seats": [
+            {
+              "seat_id": "support-engineer:1-1",
+              "employee_id": "emp-0005"
+            },
+            {
+              "seat_id": "support-engineer:1-2",
+              "employee_id": "emp-0006"
+            },
+            {
+              "seat_id": "support-engineer:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "support-engineer:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "unassigned-2f23e841",
+          "label": "Unassigned",
+          "source": "department",
+          "members": [
+            "emp-0003"
+          ],
+          "seats": [
+            {
+              "seat_id": "unassigned-2f23e841:1-1",
+              "employee_id": "emp-0003"
+            },
+            {
+              "seat_id": "unassigned-2f23e841:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned-2f23e841:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned-2f23e841:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "etudes",
+          "label": "Études",
+          "source": "department",
+          "members": [
+            "emp-0004"
+          ],
+          "seats": [
+            {
+              "seat_id": "etudes:1-1",
+              "employee_id": "emp-0004"
+            },
+            {
+              "seat_id": "etudes:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "etudes:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "etudes:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "unassigned",
+          "label": "No department or role",
+          "source": "unassigned",
+          "members": [
+            "emp-0012"
+          ],
+          "seats": [
+            {
+              "seat_id": "unassigned:1-1",
+              "employee_id": "emp-0012"
+            },
+            {
+              "seat_id": "unassigned:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned:1-4",
+              "employee_id": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

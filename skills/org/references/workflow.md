@@ -185,6 +185,66 @@ Recovery of a crashed API process uses `execution-show` and `execution-recover`
 only after the old process has stopped. Never resume two runners against the
 same task worktree.
 
+## Performance telemetry
+
+Telemetry commands are additive and optional for existing workflows; existing
+commands and arguments are unchanged. Each takes a UTF-8 YAML or JSON file.
+Reports are accepted only for the session's own employee.
+
+Before starting work on a claimed or resumed session (after `context`):
+
+```text
+session-predict --session SESSION --file PREDICTION_YAML
+```
+
+```yaml
+predicted_tokens: 60000        # predict-tokens: positive integer, whole session
+predicted_seconds: 2700        # predict-duration: positive integer seconds
+```
+
+Predictions are immutable. One recorded after a checkpoint or submission for
+the session is flagged `late`, which makes that session's score incomplete.
+
+Three-file-read guardrail: after three file reads during investigation, run
+`session-predict` and proceed, or record in `checkpoint --session SESSION
+--file CHECKPOINT` why each further read is needed. The runtime cannot see
+host file reads; reviewers verify compliance from checkpoints and evidence.
+
+Optional host and usage reports:
+
+```text
+session-host-report --session SESSION --file HOST_YAML
+session-usage-report --session SESSION --file USAGE_YAML
+session-outcome-report --session SESSION --file OUTCOME_YAML
+```
+
+```yaml
+# HOST_YAML
+host_family: grok-bot          # codex | grok-bot | api-runner | other
+host_label: desktop-chat       # optional, <= 120 chars, no secrets
+# USAGE_YAML
+input_tokens: null             # integer >= 0 only if the host exposed it
+output_tokens: null
+completeness: unavailable      # observed | partial | unavailable
+# OUTCOME_YAML
+status: done                   # done | rework-needed (sent-back comes from review)
+```
+
+API-runner sessions (`execute`) record per-call `input_tokens`,
+`output_tokens` and `usage_complete` in `executions` automatically and need
+no usage report. Host sessions report only counts the host actually exposes;
+`observed` requires both counts, and missing counts stay `unavailable`, never
+zero. Do not paste prompts, responses or private reasoning into reports.
+
+Scores combine token and time prediction accuracy (normalized by the predicted
+size), completion status (`sent-back` and `rework-needed` apply penalty
+multipliers) and token efficiency. A composite exists only when all four
+inputs are recorded; otherwise the dashboard shows it as incomplete. Scores
+appear per employee as a trend over time, not as a ranking.
+
+If these commands are not yet available in the bound runtime, record the same
+facts in the checkpoint and say so in submission evidence.
+
 ## Review handoffs
 
 `review-handoffs --unacknowledged` identifies notices awaiting acknowledgement. `review-queue [--reviewer ID]` lists current submissions awaiting independent review; `review-reconcile` idempotently creates requests for outstanding historical submissions. Submission and review decisions atomically create local messages and wakeups. Read with `message-inbox`, then explicitly use `message-receipt` or `message-ack`. Inspect `task-show` to confirm a request is still current and obtain evidence. The designated reviewer records an evidence-backed `review --submission ID` using the inspected submission ID, so a newer submission cannot be accepted by mistake; a rejected task returns to pending and its owner must address the feedback. An acknowledgement is not a decision. A stale request is historical; do not review an already decided submission. Review notifications do not start sessions or configure the dispatcher. Agent review tools require an active assignment in the same project and only permit designated independent reviewers. If evidence is inaccessible, escalate instead of accepting. The coordinator is responsible for following up on unacknowledged or undecided handoffs.

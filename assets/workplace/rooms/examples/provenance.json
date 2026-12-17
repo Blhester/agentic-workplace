@@ -1,0 +1,535 @@
+{
+ "note": "Fictional example employees; not real people and not anyone's chosen appearance.",
+ "examples": [
+  {
+   "employee_id": "example-0101",
+   "role": "Customer Support Representative",
+   "department": "Support",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0101-seated.png",
+   "seated_svg": "examples/example-0101-seated.svg",
+   "portrait": "examples/example-0101-portrait.png",
+   "portrait_svg": "examples/example-0101-portrait.svg",
+   "choices": {
+    "skin": "#8a5434",
+    "hair": "bob",
+    "hair_color": "#c9853f",
+    "top": "blazer",
+    "top_color": "#4b5a66",
+    "accent": "#9a4a32",
+    "bottom_color": "#262a30",
+    "shoes": "#e8e2d6",
+    "face": {
+     "eyes": "round",
+     "brows": "flat",
+     "mouth": "smirk",
+     "iris": "#2a2a2a",
+     "blush": false,
+     "freckles": false
+    },
+    "facial": "none",
+    "glasses": null,
+    "glasses_color": "#6b3f22",
+    "cues": [
+     "headset"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "757a88afa29bfa4564528a2881cf23ab49d9fe953a030dcd40470d8b3acd9bf7",
+   "sha256": {
+    "examples/example-0101-seated.png": "f5021d200c1cc384b4722f396b391286cce5017dca63003ca3fe973f8b1eca2d",
+    "examples/example-0101-seated.svg": "5da46b9cda7e444dcec95b3a5df8f45d50e8368ed2f4f4de73640591f3f6c686",
+    "examples/example-0101-portrait.png": "97601e278cf46e19382ea1bb68a4a21f174e3b6f5be2c58133b4f2c3db6bea59",
+    "examples/example-0101-portrait.svg": "ac2e366e7825ed4e6e618256e8838aff2482822ef0a656fc749869d076e41ee5"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0102",
+   "role": "Account Executive",
+   "department": "Sales",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0102-seated.png",
+   "seated_svg": "examples/example-0102-seated.svg",
+   "portrait": "examples/example-0102-portrait.png",
+   "portrait_svg": "examples/example-0102-portrait.svg",
+   "choices": {
+    "skin": "#f6dcc6",
+    "hair": "long",
+    "hair_color": "#2a1d18",
+    "top": "sweater",
+    "top_color": "#3a3b44",
+    "accent": "#b8613f",
+    "bottom_color": "#3b4a5e",
+    "shoes": "#5a3b2a",
+    "face": {
+     "eyes": "sleepy",
+     "brows": "arched",
+     "mouth": "small",
+     "iris": "#3d6b8a",
+     "blush": false,
+     "freckles": true
+    },
+    "facial": "beard",
+    "glasses": null,
+    "glasses_color": "#c8a24a",
+    "cues": [
+     "tie"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "989f9c7b6b2c2d42855b3b7728aebe603be507c9714cf7829434485df350c713",
+   "sha256": {
+    "examples/example-0102-seated.png": "15f9c297328bfdb27bfb0c6520d313f15acd7bb8db194924d9dc149ac682ea4b",
+    "examples/example-0102-seated.svg": "1fa22a1b31061ded9c5011ccc4aa347e4eefd7b4924107961d4c3681c1c3c344",
+    "examples/example-0102-portrait.png": "2f7d51741eb88ff2886c0a0a0dc96d2dc0c4eddd8be79b0d3e00e9bfdd5a63ba",
+    "examples/example-0102-portrait.svg": "d316f9e1ea007311b3631042b945292a2aab5d4b627cb4c955a45eceb6fef762"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0103",
+   "role": "Website Designer",
+   "department": "Web Design",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0103-seated.png",
+   "seated_svg": "examples/example-0103-seated.svg",
+   "portrait": "examples/example-0103-portrait.png",
+   "portrait_svg": "examples/example-0103-portrait.svg",
+   "choices": {
+    "skin": "#c68a5f",
+    "hair": "buzz",
+    "hair_color": "#a0522d",
+    "top": "blazer",
+    "top_color": "#b8613f",
+    "accent": "#e7dcc2",
+    "bottom_color": "#3b4a5e",
+    "shoes": "#e8e2d6",
+    "face": {
+     "eyes": "wide",
+     "brows": "flat",
+     "mouth": "grin",
+     "iris": "#6b5a3a",
+     "blush": false,
+     "freckles": false
+    },
+    "facial": "none",
+    "glasses": null,
+    "glasses_color": "#6b3f22",
+    "cues": [
+     "stylus"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "53b3887ec2320ef643037fd23699a3c9b82e714410a464cc286d040f056de2cb",
+   "sha256": {
+    "examples/example-0103-seated.png": "b050b7edc1b4835affbba2f7ea3dde55252bff403f9a5954735299938d567a3a",
+    "examples/example-0103-seated.svg": "94e45536f11cd9b81250473a4cd8c2fc3a47fe5376dd4d96a11c588984e081bc",
+    "examples/example-0103-portrait.png": "9480f37c287b6e4f83ee399c3c24d16258fd7abdeffd7c926400fe1b7d02cea7",
+    "examples/example-0103-portrait.svg": "7997fa56addccc085014d8cbde21530328828c014b3ba693d8d237305457e913"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0104",
+   "role": "Software Engineer",
+   "department": "Engineering",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0104-seated.png",
+   "seated_svg": "examples/example-0104-seated.svg",
+   "portrait": "examples/example-0104-portrait.png",
+   "portrait_svg": "examples/example-0104-portrait.svg",
+   "choices": {
+    "skin": "#eec3a0",
+    "hair": "buzz",
+    "hair_color": "#2a1d18",
+    "top": "tee",
+    "top_color": "#34466b",
+    "accent": "#6f8f6c",
+    "bottom_color": "#5b5b4f",
+    "shoes": "#e8e2d6",
+    "face": {
+     "eyes": "wide",
+     "brows": "flat",
+     "mouth": "grin",
+     "iris": "#6b5a3a",
+     "blush": false,
+     "freckles": false
+    },
+    "facial": "none",
+    "glasses": null,
+    "glasses_color": "#6b3f22",
+    "cues": [
+     "badge"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "3919ccecacffeafb11f12f9a1ee5016ab703884e1057d86029e6fe9507a15a06",
+   "sha256": {
+    "examples/example-0104-seated.png": "ce663c9c98988b7c90b4b3f747527b23955e70074d6450ab2154903750f8d9e2",
+    "examples/example-0104-seated.svg": "8818ccfb59b40eeeb214e44dc58dc90ee16bd9c2e89965cbb621f5c561dc8433",
+    "examples/example-0104-portrait.png": "ddc3183c6542d94fadb237a9ecabb06142f40b507229623bb71653a2034ed9f3",
+    "examples/example-0104-portrait.svg": "c5263d2b73f6c7e3cedbedac928e06981f9a62a355c12a386a5b7f3e03758aa6"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0105",
+   "role": "Quality Assurance Engineer",
+   "department": "Quality",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0105-seated.png",
+   "seated_svg": "examples/example-0105-seated.svg",
+   "portrait": "examples/example-0105-portrait.png",
+   "portrait_svg": "examples/example-0105-portrait.svg",
+   "choices": {
+    "skin": "#eec3a0",
+    "hair": "long",
+    "hair_color": "#c9853f",
+    "top": "turtleneck",
+    "top_color": "#1f5f63",
+    "accent": "#b8613f",
+    "bottom_color": "#5b5b4f",
+    "shoes": "#26262b",
+    "face": {
+     "eyes": "happy",
+     "brows": "flat",
+     "mouth": "grin",
+     "iris": "#2a2a2a",
+     "blush": false,
+     "freckles": false
+    },
+    "facial": "stubble",
+    "glasses": null,
+    "glasses_color": "#6b3f22",
+    "cues": [
+     "magnifier",
+     "badge"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "49d605ca30e10402577e79416f119b7ddec4c37cac20e0742b020d442eac1655",
+   "sha256": {
+    "examples/example-0105-seated.png": "64764c7b30bf606f0301c00303c91af3bb410cbf90051d4c09b8f65391a9b586",
+    "examples/example-0105-seated.svg": "1f19dc2ac27bfa21825b4148d33dcec35dc29a482a931f9a7d79c1347b157ab5",
+    "examples/example-0105-portrait.png": "6e38e3193b9f3ab91ae00b54a3c5da96f1af4940b3e971b8c05a6ef2ba12e562",
+    "examples/example-0105-portrait.svg": "42cc687744abf9d331aac3ab7c7c773d52aa8001c22f0fb07439a540e5bfa233"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0106",
+   "role": "Game Sound Engineer",
+   "department": "Audio",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0106-seated.png",
+   "seated_svg": "examples/example-0106-seated.svg",
+   "portrait": "examples/example-0106-portrait.png",
+   "portrait_svg": "examples/example-0106-portrait.svg",
+   "choices": {
+    "skin": "#eec3a0",
+    "hair": "short",
+    "hair_color": "#8c8f97",
+    "top": "cardigan",
+    "top_color": "#9a4a32",
+    "accent": "#c99a3a",
+    "bottom_color": "#3b4a5e",
+    "shoes": "#7a2f2a",
+    "face": {
+     "eyes": "round",
+     "brows": "arched",
+     "mouth": "smile",
+     "iris": "#4f7a45",
+     "blush": false,
+     "freckles": false
+    },
+    "facial": "none",
+    "glasses": null,
+    "glasses_color": "#6b3f22",
+    "cues": [
+     "headphones",
+     "badge"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "c9c3c65ce1da2bb379ca55d47ca4eeceee2169201f9462e8a08fa418b2d6356b",
+   "sha256": {
+    "examples/example-0106-seated.png": "e697b3efbad8713ab7fadd620f29eebc04e4548e17b14b3cc47baf70109ed453",
+    "examples/example-0106-seated.svg": "6828aea0d29de8e702bdd4e50451a72b106c9a770a1ab377ddf823d771cb60af",
+    "examples/example-0106-portrait.png": "42f6979b89c6e3ad343066c10805ee648063259655d9ce58e78d8b49b9717738",
+    "examples/example-0106-portrait.svg": "18e0d3749f5dbf3fcd98f9ebf021fd318877829277aefab8ed34d1166cc3f90d"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0107",
+   "role": "Project Planner",
+   "department": "Planning",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0107-seated.png",
+   "seated_svg": "examples/example-0107-seated.svg",
+   "portrait": "examples/example-0107-portrait.png",
+   "portrait_svg": "examples/example-0107-portrait.svg",
+   "choices": {
+    "skin": "#eec3a0",
+    "hair": "bun",
+    "hair_color": "#1f2a33",
+    "top": "blazer",
+    "top_color": "#6b4a6b",
+    "accent": "#5a7fa0",
+    "bottom_color": "#6b5440",
+    "shoes": "#26262b",
+    "face": {
+     "eyes": "happy",
+     "brows": "soft",
+     "mouth": "smirk",
+     "iris": "#5a3a22",
+     "blush": true,
+     "freckles": false
+    },
+    "facial": "none",
+    "glasses": null,
+    "glasses_color": "#22252b",
+    "cues": [
+     "clipboard"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "d17b089aa1a01cf52aff6ea1c843d8b2e54c295a3f4d2896f82f71fd3d5a13b6",
+   "sha256": {
+    "examples/example-0107-seated.png": "b0ca702499e48417233bfa2cd71c96fa5cbcda99af0cdc4d24464fb4cab1a4c7",
+    "examples/example-0107-seated.svg": "9beb8d667a91bcad280239c6e86e5feedfdc9f8492f6bbb78a02f6b24f1dae79",
+    "examples/example-0107-portrait.png": "0113fd7291eedc44140097f93fc2c53e1b7595b3fc8a429a204900df17acd799",
+    "examples/example-0107-portrait.svg": "6681a48ff6d1532923b28322960b31f93a85e2754a5620cd364c571bbaf53904"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0108",
+   "role": "Pixel Artist and Animator",
+   "department": "Art",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0108-seated.png",
+   "seated_svg": "examples/example-0108-seated.svg",
+   "portrait": "examples/example-0108-portrait.png",
+   "portrait_svg": "examples/example-0108-portrait.svg",
+   "choices": {
+    "skin": "#c68a5f",
+    "hair": "curly",
+    "hair_color": "#a0522d",
+    "top": "collared",
+    "top_color": "#6f8f6c",
+    "accent": "#5a7fa0",
+    "bottom_color": "#6b5440",
+    "shoes": "#5a3b2a",
+    "face": {
+     "eyes": "round",
+     "brows": "flat",
+     "mouth": "smirk",
+     "iris": "#5a3a22",
+     "blush": false,
+     "freckles": false
+    },
+    "facial": "none",
+    "glasses": null,
+    "glasses_color": "#22252b",
+    "cues": [
+     "stylus"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "db3bc487853ac5b21c4f13b054cf7a7a396acbbe93b7f5cc80d65666e22ccd8d",
+   "sha256": {
+    "examples/example-0108-seated.png": "78c4b9658b5f977ea2c5e25e72f007af0392fa6b9f97aa5178de8315044f2dd8",
+    "examples/example-0108-seated.svg": "3895b50a140acaa1e3950682cb68f18057e54a06e65b2b4d02de80db3a979206",
+    "examples/example-0108-portrait.png": "493f3a1354b325e758e83a2430b1d6d3d1dd507c99be129548e1112666834816",
+    "examples/example-0108-portrait.svg": "ef018d915ed45bc0e75519f6d55345ef828ee70fb311dfb0f57d655d505e8269"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0109",
+   "role": "Data Analyst",
+   "department": "",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0109-seated.png",
+   "seated_svg": "examples/example-0109-seated.svg",
+   "portrait": "examples/example-0109-portrait.png",
+   "portrait_svg": "examples/example-0109-portrait.svg",
+   "choices": {
+    "skin": "#c68a5f",
+    "hair": "bob",
+    "hair_color": "#5c3a24",
+    "top": "hoodie",
+    "top_color": "#c99a3a",
+    "accent": "#6b4a6b",
+    "bottom_color": "#262a30",
+    "shoes": "#e8e2d6",
+    "face": {
+     "eyes": "round",
+     "brows": "flat",
+     "mouth": "smile",
+     "iris": "#2a2a2a",
+     "blush": false,
+     "freckles": true
+    },
+    "facial": "goatee",
+    "glasses": "square",
+    "glasses_color": "#c8a24a",
+    "cues": [
+     "glasses"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "0317e6dcb7b9965d5b487fdce74877cc472a3a31c8a45c1bb5b1ac1a7671d233",
+   "sha256": {
+    "examples/example-0109-seated.png": "ec82b0a0eee39711817b33070deae14d94b73c603bcf8a190ccfc1835301a5b3",
+    "examples/example-0109-seated.svg": "942998a11659d7c716845228d6db122982a17a57095a6a46af7d69b7c4fa3cbf",
+    "examples/example-0109-portrait.png": "0ef222b28a1c84576b67000be55b1b7742cd723376e595bf7cbb61784c7b9c45",
+    "examples/example-0109-portrait.svg": "48c8c3dc6a0084e8b73a2ea0ab13c261bf82f1d7b40c33b026d57f125d41c31a"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0110",
+   "role": "Pastry Chef",
+   "department": "Kitchen",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0110-seated.png",
+   "seated_svg": "examples/example-0110-seated.svg",
+   "portrait": "examples/example-0110-portrait.png",
+   "portrait_svg": "examples/example-0110-portrait.svg",
+   "choices": {
+    "skin": "#4e2c1c",
+    "hair": "long",
+    "hair_color": "#b9576f",
+    "top": "hoodie",
+    "top_color": "#c99a3a",
+    "accent": "#6f8f6c",
+    "bottom_color": "#3b4a5e",
+    "shoes": "#e8e2d6",
+    "face": {
+     "eyes": "round",
+     "brows": "flat",
+     "mouth": "smirk",
+     "iris": "#4f7a45",
+     "blush": false,
+     "freckles": false
+    },
+    "facial": "none",
+    "glasses": "square",
+    "glasses_color": "#c8a24a",
+    "cues": [
+     "notebook"
+    ],
+    "cue_source": "fallback"
+   },
+   "seed_sha256": "e7942f73f320a64bb298b230c0d71a3bcfc0f42a4acdccaa40718737999c2472",
+   "sha256": {
+    "examples/example-0110-seated.png": "cd7e6d8e0c6fb1255301c45163f08d23ca65231c75c10daf218c278ed2a35007",
+    "examples/example-0110-seated.svg": "a04066e5b5f7f56df87a86de58350de767192922c5ab9586fdb0d80dfbc070d4",
+    "examples/example-0110-portrait.png": "2003098903befc746d15f04ebe4533d19c359590f5a4f12d26118617d81d6976",
+    "examples/example-0110-portrait.svg": "50d455a567c257e56a93b0e61f82063eecb83997b96730ccd350557e9dfcda2e"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0111",
+   "role": "Technical Writer",
+   "department": "Documentation",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0111-seated.png",
+   "seated_svg": "examples/example-0111-seated.svg",
+   "portrait": "examples/example-0111-portrait.png",
+   "portrait_svg": "examples/example-0111-portrait.svg",
+   "choices": {
+    "skin": "#eec3a0",
+    "hair": "short",
+    "hair_color": "#2a1d18",
+    "top": "turtleneck",
+    "top_color": "#9a4a32",
+    "accent": "#e7dcc2",
+    "bottom_color": "#2d3440",
+    "shoes": "#e8e2d6",
+    "face": {
+     "eyes": "sleepy",
+     "brows": "soft",
+     "mouth": "grin",
+     "iris": "#4f7a45",
+     "blush": true,
+     "freckles": false
+    },
+    "facial": "none",
+    "glasses": null,
+    "glasses_color": "#6b3f22",
+    "cues": [
+     "notebook"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "59e43c8b993c3ef9a947bb97d1f56f1124c1e48e01d7cd2f30a3436b24318597",
+   "sha256": {
+    "examples/example-0111-seated.png": "d7d8538a78c12272c8ab01fcc429b46ee7314530e02ebdc256ec794b72f45775",
+    "examples/example-0111-seated.svg": "bb1c388ca323d874df9b49b8fbf8702b68cfe7bd201eb143735a58b602ca8159",
+    "examples/example-0111-portrait.png": "a21ad0908d8b6dd1c7c86fd9203def755527a9368d54c2e283fd1fec25a85e3c",
+    "examples/example-0111-portrait.svg": "e3ae062fd336c11a95600173921cab42cfcb50e2fa0d0453a593c54df446189f"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  },
+  {
+   "employee_id": "example-0112",
+   "role": "Operations Manager",
+   "department": "Operations",
+   "generator_version": "rooms-kit-2",
+   "seated": "examples/example-0112-seated.png",
+   "seated_svg": "examples/example-0112-seated.svg",
+   "portrait": "examples/example-0112-portrait.png",
+   "portrait_svg": "examples/example-0112-portrait.svg",
+   "choices": {
+    "skin": "#f6dcc6",
+    "hair": "ponytail",
+    "hair_color": "#5c3a24",
+    "top": "sweater",
+    "top_color": "#b8613f",
+    "accent": "#6b4a6b",
+    "bottom_color": "#6b5440",
+    "shoes": "#5a3b2a",
+    "face": {
+     "eyes": "wide",
+     "brows": "arched",
+     "mouth": "smile",
+     "iris": "#5a3a22",
+     "blush": true,
+     "freckles": false
+    },
+    "facial": "none",
+    "glasses": null,
+    "glasses_color": "#c8a24a",
+    "cues": [
+     "clipboard"
+    ],
+    "cue_source": "lexicon"
+   },
+   "seed_sha256": "a01cc20bfef421f6b31c77fe19449fc41fb09528c51ac3c96fccbe1505225c9c",
+   "sha256": {
+    "examples/example-0112-seated.png": "457d73e5f46081893efe116cb7dd2a48778ffcf465492c8324109cb4c6f8ab0c",
+    "examples/example-0112-seated.svg": "cb1d6474fc6e4108e1a72f29b38e6f3cb3b044bf8ef36347d337f8d3366be2e3",
+    "examples/example-0112-portrait.png": "e9ad783515c9616be66d73d4100874df4c6ac0f1b861ad97edbb2d4047150a95",
+    "examples/example-0112-portrait.svg": "0598ef62cab384c5870abb78ad880785a967c0ea2c48ded40bbd6fa0e2a1d72b"
+   },
+   "license": "CC0-1.0",
+   "fictional": true
+  }
+ ]
+}
