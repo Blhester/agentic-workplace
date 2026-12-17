@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 from . import snapshot, task_history, conversations
 from .learnings import catalog
 from ..avatar_workflow import AvatarError, asset_bytes
+from .room_assets import ROOMS_KIT, Unavailable, kit_file, kit_manifest, room_avatar, room_sprite
 
 ROOT = Path(__file__).resolve().parents[3] / "dashboard"
 DEFAULT_ASSETS = ROOT.parent / "assets/workplace"
@@ -19,8 +20,9 @@ FILES = {"/": ("index.html", "text/html; charset=utf-8"), "/app.js": ("app.js", 
          "/style.css": ("style.css", "text/css; charset=utf-8")}
 
 
-def handler(database, assets=DEFAULT_ASSETS):
+def handler(database, assets=DEFAULT_ASSETS, rooms_kit=ROOMS_KIT):
     asset_root = Path(assets).resolve()
+    kit_root = Path(rooms_kit).resolve()
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             if urlsplit(self.path).path == '/api/learnings':
@@ -48,6 +50,8 @@ def handler(database, assets=DEFAULT_ASSETS):
                                     employee['approved_avatar'] = None
                             except (AvatarError, KeyError, TypeError):
                                 employee['approved_avatar'] = None
+                        # V2 rooms: approved generated sprite or the neutral placeholder (UI-ROOMS-001).
+                        employee['room_avatar'] = room_avatar(database, asset_root, employee.get('id'))
                     body = json.dumps(data, ensure_ascii=False).encode("utf-8")
                     status, content_type = 200, "application/json; charset=utf-8"
                 except Exception:
@@ -107,6 +111,23 @@ def handler(database, assets=DEFAULT_ASSETS):
                     status,content_type=200,'image/svg+xml'
                 except (OSError,sqlite3.Error,AvatarError):
                     body,status,content_type=b'Not found',404,'text/plain; charset=utf-8'
+            elif self.path == '/assets/rooms/manifest.json' or re.fullmatch(r'/assets/rooms/[a-z0-9_-]{1,40}/[a-z0-9_.-]{1,80}\.png', self.path):
+                # Maya's accepted rooms-kit-2: only files the kit manifest lists, verified by sha256.
+                try:
+                    if self.path == '/assets/rooms/manifest.json':
+                        body, content_type = kit_manifest(kit_root)[0], 'application/json; charset=utf-8'
+                    else:
+                        body, content_type = kit_file(kit_root, self.path.removeprefix('/assets/rooms/')), 'image/png'
+                    status = 200
+                except Unavailable:
+                    body, status, content_type = b'Not found', 404, 'text/plain; charset=utf-8'
+            elif re.fullmatch(r'/api/room-sprite/[A-Za-z0-9][A-Za-z0-9_-]{0,79}/(desk|portrait)/[0-9a-f]{64}\.png', self.path):
+                _, _, _, employee_id, kind, filename = self.path.split('/')
+                try:
+                    body = room_sprite(database, asset_root, employee_id, kind, filename.removesuffix('.png'))
+                    status, content_type = 200, 'image/png'
+                except Unavailable:
+                    body, status, content_type = b'Not found', 404, 'text/plain; charset=utf-8'
             elif self.path == '/assets/manifest.json' or re.fullmatch(r'/assets/avatars/[A-Za-z0-9_.-]+\.svg', self.path):
                 relative = self.path.removeprefix('/assets/')
                 target = (asset_root / relative).resolve()

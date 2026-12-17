@@ -110,6 +110,40 @@ past messages, or copy private model reasoning. This depends on participating
 host sessions; the organization cannot intercept arbitrary collaboration calls.
 Ordinary messages do not authorize automatic responses or new assignments.
 
+## Performance telemetry: predictions, read budget and reporting
+
+Every claimed or resumed assignment is scored from four recorded inputs
+(predicted vs actual tokens, predicted vs actual elapsed time, completion status
+and token efficiency); see the project's `performance-metrics-v1` contract.
+A score is shown only when all four inputs exist, so record them honestly.
+
+- **Commit predictions before work.** After `claim` or `resume` and reading
+  `context`, and before editing files or running substantive tools, commit a
+  token prediction and a duration prediction with `session-predict`. Base
+  them on the task's scope, not on what is easy to hit. Committed predictions
+  are immutable; a prediction recorded after work began is flagged late and
+  leaves the score incomplete. Never revise a prediction to match actuals.
+- **Three-file-read token budget.** During initial investigation, after three
+  file reads either commit to the work (record predictions and proceed) or
+  write an explicit justification for each additional read in the session
+  checkpoint. This is a workflow rule: the runtime does not observe host file
+  reads, so compliance is visible only through checkpoints and evidence, not
+  technically enforced.
+- **Report host identity and usage honestly.** API-runner sessions record
+  per-call model tokens natively in `executions`. Host sessions (Codex,
+  Grok Bot or another host) do not expose per-call tokens to the runtime;
+  report host identity with `session-host-report` and usage with
+  `session-usage-report` only when the host actually exposes counts, labeled
+  `observed` or `partial`. Otherwise report `unavailable`. Never estimate,
+  invent or round token counts.
+- **Outcome.** Review rejections are recorded as `sent-back` automatically.
+  Use `session-outcome-report` only for an explicit `done` or
+  `rework-needed` outcome that the review record does not already capture.
+- **Availability.** These commands are added by the telemetry runtime work. If
+  `org.py` reports an unknown command, the runtime has not been updated yet:
+  write the predictions, read justifications and any host-exposed usage in the
+  checkpoint instead, and do not claim they were recorded in SQLite.
+
 ## Resume and finish
 
 Use persisted project/task/session records to find active, suspended, review, or

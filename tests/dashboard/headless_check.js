@@ -27,17 +27,17 @@ async function main() {
     await send('Page.navigate',{url});
     let ready = false;
     for (let i = 0; i < 100; i++) {
-      ready = await evaluate("document.readyState === 'complete' && document.getElementById('connection')?.textContent === 'Connected' && document.querySelectorAll('.desks .avatar img').length === 4");
+      ready = await evaluate("document.readyState === 'complete' && document.getElementById('connection')?.textContent === 'Connected' && document.querySelectorAll('#desks .rm-seat .rm-character').length === 4");
       if (ready) break;
       await new Promise(resolve => setTimeout(resolve,100));
     }
     assert(ready,'snapshot or avatar manifest did not load');
     assert(await evaluate("document.querySelectorAll('.person').length === 4"),'employee count');
-    assert(await evaluate("document.querySelector('.scene svg') !== null"),'isometric scene');
-    assert(await evaluate("document.querySelectorAll('.desk[aria-label][aria-pressed]').length === 4 && document.querySelector('.scene-footer').textContent.includes('Claimed does not mean executing')"),'accessible labels or execution disclaimer');
+    assert(await evaluate("document.querySelectorAll('#room-tabs [role=tab]').length >= 1 && document.querySelector('#room-stage') !== null"),'room tabs and stage');
+    assert(await evaluate("document.querySelectorAll('.rm-seat[aria-label][aria-haspopup=dialog]').length === 4 && document.querySelector('.scene-footer').textContent.includes('Claimed does not mean executing')"),'accessible labels or execution disclaimer');
     const focus = await evaluate(`(async()=>{const b=document.querySelectorAll('.person')[1];b.focus();b.click();await refresh();return [document.activeElement.dataset.focusKey,document.querySelectorAll('.person')[1].getAttribute('aria-pressed')];})()`);
     assert(focus[0] === 'person:emp-8002' && focus[1] === 'true','focus or selection lost on refresh');
-    assert(await evaluate(`(()=>{const a=[...document.querySelectorAll('#details .assignment')];return a[0].textContent.includes('Fixture task') && a[0].classList.contains('assignment-current') && a[1].textContent.includes('Pending task') && a[1].classList.contains('assignment-pending') && !document.querySelector('#details').textContent.includes('Finished task') && !document.querySelector('#details').textContent.includes('Dismissed task') && [...document.querySelectorAll('.task-bubble')].some(x=>x.textContent.includes('Fixture task'));})()`),'current ordering, colours, bubble or overview filtering');
+    assert(await evaluate(`(()=>{const a=[...document.querySelectorAll('#details .assignment')];return a[0].textContent.includes('Fixture task') && a[0].classList.contains('assignment-current') && a[1].textContent.includes('Pending task') && a[1].classList.contains('assignment-pending') && !document.querySelector('#details').textContent.includes('Finished task') && !document.querySelector('#details').textContent.includes('Dismissed task') && [...document.querySelectorAll('#desks .rm-st')].some(x=>x.textContent.includes('Fixture task'));})()`),'current ordering, colours, bubble or overview filtering');
     const project = await evaluate(`(async()=>{const x=document.querySelector('.project-entry');x.open=true;x.querySelector('summary').focus();await refresh();return [document.querySelector('.project-entry').open,document.activeElement.dataset.focusKey];})()`);
     assert(project[0] && project[1] === 'project:p1','project expansion/focus lost on refresh');
     assert(await evaluate("!document.querySelector('#projects').textContent.includes('Finished task') && !document.querySelector('#projects').textContent.includes('Dismissed task')"),'history leaked into projects overview');
@@ -62,8 +62,8 @@ async function main() {
     assert(reloaded,'reload did not reconstruct the snapshot');
     if (output) fs.writeFileSync(output + '-desktop.png', Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
     await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-    const mobile = await evaluate("[document.documentElement.scrollWidth,document.documentElement.clientWidth,document.querySelector('.scene-wrap').scrollWidth,document.querySelector('.scene-wrap').clientWidth,document.querySelector('.scene-wrap').tabIndex,document.querySelector('.scene-hint').textContent]");
-    assert(mobile[0] <= mobile[1] && mobile[2] > mobile[3] && mobile[4] === 0 && mobile[5].includes('Scroll sideways'),'mobile overflow or scroll access');
+    const mobile = await evaluate("[document.documentElement.scrollWidth,document.documentElement.clientWidth,document.getElementById('room-strip').getBoundingClientRect().right <= innerWidth,document.querySelectorAll('#desks .rm-seat').length]");
+    assert(mobile[0] <= mobile[1] && mobile[2] === true && mobile[3] >= 1,'mobile overflow or room tabs');
     await evaluate("document.getElementById('nav-inbox').click()");
     assert(await evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'),'mobile inbox overflow');
     if (output) fs.writeFileSync(output + '-mobile.png', Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));

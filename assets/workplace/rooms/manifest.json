@@ -1,0 +1,379 @@
+{
+ "version": 3,
+ "kit": "v2-responsibility-rooms",
+ "generator_version": "rooms-kit-2",
+ "contract": "sprite-kit-manifest-v2.md",
+ "license": "CC0-1.0",
+ "author": "Maya (emp-0003)",
+ "source": "source/kit.py",
+ "visual_target": "OFFICE-DESIGN-002 (assets/workplace/redesign-v2/workplace-concept.png)",
+ "formats": {
+  "runtime": "png (primary, RGBA, every file)",
+  "alternate": "svg (same pixels as 1px-high rects, crispEdges) for sprites up to 128x128: seats, characters, portraits, status, tabs"
+ },
+ "pixel_scale": {
+  "native_unit": "CSS px at 1x",
+  "allowed_scales": "integers only (2x minimum for seats; 2x or 3x on desktop)",
+  "rendering": "image-rendering: pixelated"
+ },
+ "seat": {
+  "size": [
+   96,
+   96
+  ],
+  "layers": [
+   "workstation-back",
+   "workstation-desk",
+   "character"
+  ],
+  "character_offset": [
+   0,
+   0
+  ],
+  "notes": "Stack the three 96x96 layers at the same origin: chair, desk, then the seated character (which draws nothing over the desk except hands and held cues). Vacant seats use workstation-vacant alone. A module is 2x2 seats; module origin offsets are (0,0),(100,0),(0,104),(100,104)."
+ },
+ "module": {
+  "seats": 4,
+  "arrangement": "2x2",
+  "gap_native_px": [
+   4,
+   8
+  ],
+  "underlay": "decor-rug at (-4,74) is optional"
+ },
+ "room": {
+  "shell": "environment/room-shell.png",
+  "size": [
+   448,
+   288
+  ],
+  "floor_y": 132,
+  "first_seat_row_y": 112,
+  "extra_floor": "environment/floor-tile.png",
+  "extra_wall": "environment/wall-tile.png"
+ },
+ "character": {
+  "seat_grid": [
+   96,
+   96
+  ],
+  "portrait_box": [
+   24,
+   0,
+   48,
+   48
+  ],
+  "parts": "parts/parts.json",
+  "rules": "generation-rules.md",
+  "placeholder": "characters/placeholder.png",
+  "composer": "source/kit.py compose",
+  "legacy_avatars": "Approved assets/workplace/avatars/*-idle.svg (32x48) stay valid; the UI shows them in the portrait frame and seats the neutral body or a generated seat sprite. See generation-rules.md."
+ },
+ "files": [
+  {
+   "file": "environment/room-shell.png",
+   "width": 448,
+   "height": 288,
+   "sha256": "226444843ab25270c78524d22c5b09f57a1416388756adf8021a69472fe0082f",
+   "id": "room-shell",
+   "kind": "environment",
+   "use": "Room backdrop (wall band 0-131, floor 132+); department-agnostic; integer scale only.",
+   "anchor": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": "environment/wall-tile.png",
+   "width": 64,
+   "height": 132,
+   "sha256": "33aac2f58169a2e0d65053ad5d140d59df1afceb9f2f05ba29ae3ac83bf871b1",
+   "svg": "environment/wall-tile.svg",
+   "svg_sha256": "4df1445dce61fe5c63c62978d3d3f38811b4512da5c2f00f6b351a5e3c875122",
+   "id": "wall-tile",
+   "kind": "environment",
+   "use": "Repeat horizontally to widen the wall band.",
+   "anchor": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": "environment/floor-tile.png",
+   "width": 48,
+   "height": 32,
+   "sha256": "8f884e5b34e0a814c0e4ef878066649524bc2a4e8251cf4c462e6c6eaa5d8fd5",
+   "svg": "environment/floor-tile.svg",
+   "svg_sha256": "f974fc0746203a5522df73822a85bfefdd2542e90746277ea3e79d9db1d01492",
+   "id": "floor-tile",
+   "kind": "environment",
+   "use": "Repeat below the room shell when a room needs more floor rows.",
+   "anchor": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": "environment/decor-window.png",
+   "width": 96,
+   "height": 100,
+   "sha256": "b7da6812cea8a002393fbc8c6eae9a52ff3433e610a9043a641e557a986f85a0",
+   "svg": "environment/decor-window.svg",
+   "svg_sha256": "2f26970df18a594ecb142a1968c536089be1e8651ed141c0883b23dec3d117da",
+   "id": "decor-window",
+   "kind": "decor",
+   "use": "Optional decor piece for wider rooms; decorative only."
+  },
+  {
+   "file": "environment/decor-bookshelf.png",
+   "width": 72,
+   "height": 100,
+   "sha256": "4ed523d91aaada31a5c7a49c594ca7f8b8b19721a7065e9b59815c85850ab1a2",
+   "svg": "environment/decor-bookshelf.svg",
+   "svg_sha256": "111985d0cf49136c7def7a1f6caf8d1a397ba3c61804b5a8310756a364829fe6",
+   "id": "decor-bookshelf",
+   "kind": "decor",
+   "use": "Optional decor piece for wider rooms; decorative only."
+  },
+  {
+   "file": "environment/decor-pendant.png",
+   "width": 40,
+   "height": 44,
+   "sha256": "984070cfbf713f4943882051fb33e0c56cd79c626be2152282c3b32871e6c04b",
+   "svg": "environment/decor-pendant.svg",
+   "svg_sha256": "d556cc078281028f2e50b4fe8e5076ee5734d2f36b7b66750917a75d8e64e945",
+   "id": "decor-pendant",
+   "kind": "decor",
+   "use": "Optional decor piece for wider rooms; decorative only."
+  },
+  {
+   "file": "environment/decor-plant.png",
+   "width": 48,
+   "height": 66,
+   "sha256": "f69e3ddc5dc7fb0b9fe64bbd24a8ab6b08a9bf35c78f212bae34744cdf28edc1",
+   "svg": "environment/decor-plant.svg",
+   "svg_sha256": "15333f3cf8a8038ee372c5c3b3fb29bf74dbe8de11c4fb2b1e629c1c82d104ff",
+   "id": "decor-plant",
+   "kind": "decor",
+   "use": "Optional decor piece for wider rooms; decorative only."
+  },
+  {
+   "file": "environment/decor-art.png",
+   "width": 44,
+   "height": 34,
+   "sha256": "b1f75f6672bb017040d49711ef47ffaa0559d61055498783fe299f860c49f689",
+   "svg": "environment/decor-art.svg",
+   "svg_sha256": "584464349fe28cda25b396c4281fbdd3575f37008fc1b229f6ca9c412bb2d313",
+   "id": "decor-art",
+   "kind": "decor",
+   "use": "Optional decor piece for wider rooms; decorative only."
+  },
+  {
+   "file": "environment/decor-cabinet.png",
+   "width": 40,
+   "height": 56,
+   "sha256": "d5417631b731704c65eb29bf430c17de1a7ab04f946957a67c10519e0215903b",
+   "svg": "environment/decor-cabinet.svg",
+   "svg_sha256": "0cf53f0f28685c09d4e0e5d3e735ed1acdd4be61aac9edc1f8a4ab15b98451c0",
+   "id": "decor-cabinet",
+   "kind": "decor",
+   "use": "Optional decor piece for wider rooms; decorative only."
+  },
+  {
+   "file": "environment/decor-rug.png",
+   "width": 208,
+   "height": 120,
+   "sha256": "4f835941ba9a264c173b1480c0e6f27fd801be7545d06172930cc0aa65d8a7d8",
+   "id": "decor-rug",
+   "kind": "decor",
+   "use": "Optional decor piece for wider rooms; decorative only."
+  },
+  {
+   "file": "environment/workstation-back.png",
+   "width": 96,
+   "height": 96,
+   "sha256": "c02130195918e7d784048db3fa770ccf09c0cc27633dc3c3373d0b9bb2d7ddb0",
+   "svg": "environment/workstation-back.svg",
+   "svg_sha256": "0dcf89c53b96000ea55881fa4ca2cfac48cfe32a150264bb8f88ae0fa0a2650d",
+   "id": "workstation-back",
+   "kind": "environment",
+   "use": "Seat layer 1: chair, chair base, desk rail and floor shadow, drawn first.",
+   "layer": 1,
+   "anchor": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": "environment/workstation-desk.png",
+   "width": 96,
+   "height": 96,
+   "sha256": "1349fc02ee048259bf494a8f567174befd794dc92e4ab4ecd2f46b094e0e087c",
+   "svg": "environment/workstation-desk.svg",
+   "svg_sha256": "5f375795ab029e714f9ec34f8d6496f59108ad532ad9232ea4d72a8cbe635e82",
+   "id": "workstation-desk",
+   "kind": "environment",
+   "use": "Seat layer 2: desk, frame, lit monitor, keyboard, mouse, lamp, mug and notes, drawn before the character.",
+   "layer": 2,
+   "anchor": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": "environment/workstation-vacant.png",
+   "width": 96,
+   "height": 96,
+   "sha256": "bc60597b349f141955465722ef8230b453a3cee60d4227c0289cf8ad0d37f582",
+   "svg": "environment/workstation-vacant.svg",
+   "svg_sha256": "c7da2d0c8e9ee2343d518b8b40978e0c8b63a1233382d7946ea59b86d550012d",
+   "id": "workstation-vacant",
+   "kind": "environment",
+   "use": "Complete empty seat (monitor and lamp off, chair tucked in). Always paired with visible text \"Vacant\".",
+   "anchor": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": "status/claimed.png",
+   "width": 16,
+   "height": 16,
+   "sha256": "0c9971fb2c34f98674ef506abc04d5052f868181d2cdcdfb73cb17616c7a9845",
+   "svg": "status/claimed.svg",
+   "svg_sha256": "f6a056acaafa0bf9540ea338a6320b1bc59d19962fbe71c889993279f48ec93d",
+   "id": "status-claimed",
+   "kind": "status",
+   "use": "Status symbol; always shown next to its text label, never alone."
+  },
+  {
+   "file": "status/awaiting-review.png",
+   "width": 16,
+   "height": 16,
+   "sha256": "dd318e7bc82eb837065829694c49abf5887978fd27118d2939a094beb482a48c",
+   "svg": "status/awaiting-review.svg",
+   "svg_sha256": "ba0176880a4b867720508316c8d97ea749528946ea05e8b7dc3099d1f5f8dd77",
+   "id": "status-awaiting-review",
+   "kind": "status",
+   "use": "Status symbol; always shown next to its text label, never alone."
+  },
+  {
+   "file": "status/no-claim.png",
+   "width": 16,
+   "height": 16,
+   "sha256": "96972018c89d0a68e78b9d13a22d05cda0b4c55f16b3d34d30dac12944b43d9b",
+   "svg": "status/no-claim.svg",
+   "svg_sha256": "5ca8b354222875e6bb56c9f58bd1bd6d82ff3f3cd99e3c9f267c0030026e572c",
+   "id": "status-no-claim",
+   "kind": "status",
+   "use": "Status symbol; always shown next to its text label, never alone."
+  },
+  {
+   "file": "status/stale.png",
+   "width": 16,
+   "height": 16,
+   "sha256": "733bedfc8ae64b7e9cc6ab8795a43ee8c80b4ca554175b562ff92e14cafeba8b",
+   "svg": "status/stale.svg",
+   "svg_sha256": "3ed170ce02f3301cd49c47bb9f734d89211ab977290bf7699e19b0dc7a87557e",
+   "id": "status-stale",
+   "kind": "status",
+   "use": "Status symbol; always shown next to its text label, never alone."
+  },
+  {
+   "file": "tabs/tab-trim.png",
+   "width": 48,
+   "height": 6,
+   "sha256": "87e9a656cb7436c5f7a93286ec1982ac1fded81b77fd95f000b954bb56ff9f76",
+   "svg": "tabs/tab-trim.svg",
+   "svg_sha256": "ad4c0348c490c1653ca57616c22acd10c7c8601bde69f018b8bfd0ccd2f9157d",
+   "id": "tab-trim",
+   "kind": "tab-decoration",
+   "use": "Decorative tab styling; carries no meaning and no department name."
+  },
+  {
+   "file": "tabs/tab-selected.png",
+   "width": 48,
+   "height": 4,
+   "sha256": "ac723b39f2e7137919809b8d857332e35fabafa2bb601c3eb9de2e34c5b85b86",
+   "svg": "tabs/tab-selected.svg",
+   "svg_sha256": "519f239d12f22dd8e8fd4f23269a8ce202a3276c1bcf81dc22196010f4e3bb53",
+   "id": "tab-selected",
+   "kind": "tab-decoration",
+   "use": "Decorative tab styling; carries no meaning and no department name."
+  },
+  {
+   "file": "tabs/tab-sprig.png",
+   "width": 14,
+   "height": 14,
+   "sha256": "1fefaff4e683069d3a969745be42256b0e74c79a7d4188007d88c7afed2b6966",
+   "svg": "tabs/tab-sprig.svg",
+   "svg_sha256": "793330531b0286ef8a451b2c7a1767d335c52a7188dbc46255528c4683700f91",
+   "id": "tab-sprig",
+   "kind": "tab-decoration",
+   "use": "Decorative tab styling; carries no meaning and no department name."
+  },
+  {
+   "file": "tabs/tab-count.png",
+   "width": 20,
+   "height": 14,
+   "sha256": "79f7f11fdc650c63d622ea587b93a4773d54e5f7c3de16be42c99a161d475d0a",
+   "svg": "tabs/tab-count.svg",
+   "svg_sha256": "547871e1ba0d017dd56a7dff1641b50a662ae5fd465c3532f5c2a2932e8b30e9",
+   "id": "tab-count",
+   "kind": "tab-decoration",
+   "use": "Decorative tab styling; carries no meaning and no department name."
+  },
+  {
+   "file": "characters/placeholder.png",
+   "width": 96,
+   "height": 96,
+   "sha256": "c9960cb7580daa2d0a043c37e14b3f5b073af9376efb12f98871202e56c76bc8",
+   "svg": "characters/placeholder.svg",
+   "svg_sha256": "ed2d4a7b2a9ddfc6cb96c683b5c09c93fb40116083e9b4b28657419ec072c1d2",
+   "id": "character-placeholder",
+   "kind": "character",
+   "use": "Neutral seated placeholder (seat layer 3) shown until an approved avatar exists.",
+   "layer": 3,
+   "anchor": [
+    0,
+    0
+   ]
+  },
+  {
+   "file": "characters/placeholder-portrait.png",
+   "width": 48,
+   "height": 48,
+   "sha256": "f964b2a54fc59ea3de27dc03aaf1f50853899e26043b0f6cc053f10d1332100a",
+   "svg": "characters/placeholder-portrait.svg",
+   "svg_sha256": "3791c8b71c1de5daa05e1a2342bdb4a9d641fdf20d57578e004a5124881b873e",
+   "id": "character-placeholder-portrait",
+   "kind": "character",
+   "use": "Neutral placeholder portrait for detail panels."
+  },
+  {
+   "file": "parts/part-sheet.png",
+   "width": 720,
+   "height": 180,
+   "sha256": "512480daea206e451c536ce5ee326c4c2819284973a88d6d6f188f79e68cd004",
+   "id": "part-sheet",
+   "kind": "reference",
+   "use": "Editing reference for parts.json; not used at runtime."
+  },
+  {
+   "file": "preview/room-mockup.png",
+   "width": 448,
+   "height": 336,
+   "sha256": "39acec826a3910e337de00b083d28bd0dc92351434021a0f47a3c8dc84ba843f",
+   "id": "room-mockup",
+   "kind": "reference",
+   "use": "Preview of a populated room; not used at runtime."
+  }
+ ],
+ "parts_sha256": "af21dd487f8d227cf3db31af9092f8dc1525f013c122449a52b80d5babe85402",
+ "examples": "examples/provenance.json",
+ "preview": {
+  "html": "preview/kit-sheet.html",
+  "png": "preview/kit-sheet.png",
+  "note": "kit-sheet.png is a screenshot of kit-sheet.html; not runtime."
+ }
+}

@@ -5,6 +5,9 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .rooms import project as project_rooms
+from .telemetry import empty as empty_telemetry, project as project_telemetry
+
 
 def conversations(database, project='', participant='', before=None, limit=20, root=None):
     """Read persisted communication without fetching, acknowledging or modifying it."""
@@ -196,9 +199,16 @@ def snapshot(database):
         executions = [dict(row) for row in connection.execute(
             "SELECT session, status, created_at, ended_at FROM executions ORDER BY created_at DESC")]
         events = activity(connection)
+        generated_at = datetime.now(timezone.utc).isoformat()
+        try:
+            telemetry = project_telemetry(connection, generated_at)
+        except (sqlite3.DatabaseError, ValueError, TypeError, KeyError):
+            telemetry = empty_telemetry(generated_at)
+            telemetry["telemetry"]["error"] = "Telemetry records could not be read"
+        rooms = project_rooms(employees, tasks, sessions, telemetry)
         connection.commit()
-        return {"generated_at": datetime.now(timezone.utc).isoformat(), "employees": employees,
+        return {"generated_at": generated_at, "employees": employees,
                 "projects": projects, "tasks": tasks, "sessions": sessions, "executions": executions,
-                "activity": events}
+                "activity": events, **telemetry, **rooms}
     finally:
         connection.close()

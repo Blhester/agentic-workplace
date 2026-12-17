@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>V2 rooms sprite kit (rooms-kit-2)</title><style>body{margin:0;background:#2a211d;color:#f3e9d2;font:15px/1.4 "Segoe UI",system-ui,sans-serif}
+main{width:1880px;padding:28px 32px;box-sizing:border-box}
+h1{font-size:30px;margin:0 0 4px;color:#f6d9a0}h2{font-size:19px;margin:26px 0 10px;color:#f6d9a0;border-bottom:2px solid #5a3823;padding-bottom:4px}
+p{margin:4px 0 10px;color:#d9cbb0}img{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.row{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}.cell{background:#3a2e27;border:2px solid #5a3823;border-radius:8px;padding:10px}
+.cell span{display:block;font-size:13px;color:#d9cbb0;margin-top:6px;max-width:300px}.hero{display:flex;gap:24px;align-items:flex-start}
+.ref img{image-rendering:auto;width:520px}.small{font-size:12px;color:#bfae92}</style></head><body><main>
+<h1>V2 responsibility rooms - sprite kit (rooms-kit-2)</h1><p>Original CC0 pixel art by Maya (emp-0003), drawn by source/kit.py with outlines, hue-shifted 4-tone ramps and dithering. Shown at integer nearest-neighbour scale. Visual target: OFFICE-DESIGN-002.</p>
+<div class="hero"><div class="cell"><img src="room-mockup.png" width="896" height="672" alt="Populated room mockup"><span>Populated room mockup at 2x: room shell, rugs, two 2x2 modules, 6 generated people and 2 vacant desks. Room content is department-agnostic; the UI supplies the room name.</span></div>
+<div class="cell ref"><img src="../../redesign-v2/workplace-concept.png" alt="OFFICE-DESIGN-002 concept"><span>Reference: OFFICE-DESIGN-002 concept (isometric). The kit keeps its brick loft, arched windows, shelving, pendants, plants, wood and black-metal desks, chairs and expressive people, redrawn in a front three-quarter view so seats tile into modules.</span></div></div>
+<h2>Workstation seat (96x96, 3x)</h2><div class="row">
+<div class="cell"><img src="../environment/workstation-back.png" width="288" height="288" alt="chair layer"><span>Layer 1 workstation-back: chair, base, rail, floor shadow</span></div>
+<div class="cell"><img src="../environment/workstation-desk.png" width="288" height="288" alt="desk layer"><span>Layer 2 workstation-desk: wood desk, black frame, monitor, keyboard, lamp, mug, notes</span></div>
+<div class="cell"><img src="seat-occupied.png" width="288" height="288" alt="occupied seat"><span>Occupied (layers 1+2+character)</span></div>
+<div class="cell"><img src="../environment/workstation-vacant.png" width="288" height="288" alt="vacant seat"><span>Vacant: monitor off, lamp off, chair tucked in. Always paired with text "Vacant".</span></div></div>
+<h2>Generated characters (deterministic, local, no API cost) - seated at 2x with portraits at 2x</h2><div class="row">
+<div class="cell"><img src="seat-example-0101.png" width="192" height="192" alt="Customer Support Representative"><img src="../examples/example-0101-portrait.png" width="96" height="96" alt="Customer Support Representative portrait"><span>example-0101<br>Customer Support Representative / Support<br><span class="small">cues: headset (lexicon)</span></span></div>
+<div class="cell"><img src="seat-example-0102.png" width="192" height="192" alt="Account Executive"><img src="../examples/example-0102-portrait.png" width="96" height="96" alt="Account Executive portrait"><span>example-0102<br>Account Executive / Sales<br><span class="small">cues: tie (lexicon)</span></span></div>
+<div class="cell"><img src="seat-example-0103.png" width="192" height="192" alt="Website Designer"><img src="../examples/example-0103-portrait.png" width="96" height="96" alt="Website Designer portrait"><span>example-0103<br>Website Designer / Web Design<br><span class="small">cues: stylus (lexicon)</span></span></div>
+<div class="cell"><img src="seat-example-0104.png" width="192" height="192" alt="Software Engineer"><img src="../examples/example-0104-portrait.png" width="96" height="96" alt="Software Engineer portrait"><span>example-0104<br>Software Engineer / Engineering<br><span class="small">cues: badge (lexicon)</span></span></div>
+<div class="cell"><img src="seat-example-0105.png" width="192" height="192" alt="Quality Assurance Engineer"><img src="../examples/example-0105-portrait.png" width="96" height="96" alt="Quality Assurance Engineer portrait"><span>example-0105<br>Quality Assurance Engineer / Quality<br><span class="small">cues: magnifier, badge (lexicon)</span></span></div>
+<div class="cell"><img src="seat-example-0106.png" width="192" height="192" alt="Game Sound Engineer"><img src="../examples/example-0106-portrait.png" width="96" height="96" alt="Game Sound Engineer portrait"><span>example-0106<br>Game Sound Engineer / Audio<br><span class="small">cues: headphones, badge (lexicon)</span></span></div>
+<div class="cell"><img src="seat-example-0107.png" width="192" height="192" alt="Project Planner"><img src="../examples/example-0107-portrait.png" width="96" height="96" alt="Project Planner portrait"><span>example-0107<br>Project Planner / Planning<br><span class="small">cues: clipboard (lexicon)</span></span></div>
+<div class="cell"><img src="seat-example-0108.png" width="192" height="192" alt="Pixel Artist and Animator"><img src="../examples/example-0108-portrait.png" width="96" height="96" alt="Pixel Artist and Animator portrait"><span>example-0108<br>Pixel Artist and Animator / Art<br><span class="small">cues: stylus (lexicon)</span></span></div>
+<div class="cell"><img src="seat-example-0109.png" width="192" height="192" alt="Data Analyst"><img src="../examples/example-0109-portrait.png" width="96" height="96" alt="Data Analyst portrait"><span>example-0109<br>Data Analyst / (no department)<br><span class="small">cues: glasses (lexicon)</span></span></div>
+<div class="cell"><img src="seat-example-0110.png" width="192" height="192" alt="Pastry Chef"><img src="../examples/example-0110-portrait.png" width="96" height="96" alt="Pastry Chef portrait"><span>example-0110<br>Pastry Chef / Kitchen<br><span class="small">cues: notebook (fallback)</span></span></div>
+<div class="cell"><img src="seat-example-0111.png" width="192" height="192" alt="Technical Writer"><img src="../examples/example-0111-portrait.png" width="96" height="96" alt="Technical Writer portrait"><span>example-0111<br>Technical Writer / Documentation<br><span class="small">cues: notebook (lexicon)</span></span></div>
+<div class="cell"><img src="seat-example-0112.png" width="192" height="192" alt="Operations Manager"><img src="../examples/example-0112-portrait.png" width="96" height="96" alt="Operations Manager portrait"><span>example-0112<br>Operations Manager / Operations<br><span class="small">cues: clipboard (lexicon)</span></span></div>
+<div class="cell"><img src="../characters/placeholder.png" width="192" height="192" alt="placeholder"><img src="../characters/placeholder-portrait.png" width="96" height="96" alt="placeholder portrait"><span>Neutral placeholder until an approved avatar exists</span></div></div>
+<h2>Room decor (2x)</h2><div class="row">
+<div class="cell"><img src="../environment/decor-window.png" width="192" height="200" alt="window"><span>decor-window</span></div>
+<div class="cell"><img src="../environment/decor-bookshelf.png" width="144" height="200" alt="bookshelf"><span>decor-bookshelf</span></div>
+<div class="cell"><img src="../environment/decor-pendant.png" width="80" height="88" alt="pendant"><span>decor-pendant</span></div>
+<div class="cell"><img src="../environment/decor-plant.png" width="96" height="132" alt="plant"><span>decor-plant</span></div>
+<div class="cell"><img src="../environment/decor-art.png" width="88" height="68" alt="art"><span>decor-art</span></div>
+<div class="cell"><img src="../environment/decor-cabinet.png" width="80" height="112" alt="cabinet"><span>decor-cabinet</span></div>
+<div class="cell"><img src="../environment/decor-rug.png" width="416" height="240" alt="rug"><span>decor-rug (module underlay)</span></div>
+<div class="cell"><img src="../environment/wall-tile.png" width="128" height="264" alt="wall tile"><span>wall-tile (repeat x)</span></div>
+<div class="cell"><img src="../environment/floor-tile.png" width="144" height="96" alt="floor tile"><span>floor-tile (repeat)</span></div></div>
+<h2>Status symbols (4x, always beside text) and tab accents (4x)</h2><div class="row">
+<div class="cell"><img src="../status/claimed.png" width="64" height="64" alt="Claimed"><span>Claimed</span></div>
+<div class="cell"><img src="../status/awaiting-review.png" width="64" height="64" alt="Awaiting review"><span>Awaiting review</span></div>
+<div class="cell"><img src="../status/no-claim.png" width="64" height="64" alt="No claim"><span>No claim</span></div>
+<div class="cell"><img src="../status/stale.png" width="64" height="64" alt="Stale"><span>Stale</span></div>
+<div class="cell"><img src="../tabs/tab-trim.png" width="192" height="24" alt="tab-trim"><span>tab-trim</span></div>
+<div class="cell"><img src="../tabs/tab-selected.png" width="192" height="16" alt="tab-selected"><span>tab-selected</span></div>
+<div class="cell"><img src="../tabs/tab-sprig.png" width="56" height="56" alt="tab-sprig"><span>tab-sprig</span></div>
+<div class="cell"><img src="../tabs/tab-count.png" width="80" height="56" alt="tab-count"><span>tab-count</span></div>
+</div><h2>Part sheet (2x): 11 hair styles, 7 tops, facial hair, eyes, 10 role cues</h2>
+<div class="cell"><img src="../parts/part-sheet.png" width="1440" height="480" alt="part sheet"></div>
+</main></body></html>

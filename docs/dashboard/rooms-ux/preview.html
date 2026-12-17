@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responsibility rooms + character stats - interaction mock (UX-ROOMS-001 rev 2)</title>
+<style>
+:root{--wood:#b47a4b;--wood-d:#7c4f31;--wood-dd:#4a2e1d;--slate:#3e4a55;--teal:#1f5f63;--teal-l:#3a8a8c;--cream:#f3e9d2;--parch:#fbf4e2;--sage:#8faa86;--ink:#241822;--muted:#5d5049;--amber:#d99a2b;--brick:#a5523a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 "Segoe UI",system-ui,sans-serif;background:#2a211d;color:var(--ink)}
+header.top{padding:12px 20px 0;color:#f3e9d2}
+.mock{display:inline-block;background:#fff3c4;color:#3a2a00;border:1px solid #c9a300;padding:4px 8px;border-radius:4px;font-size:13px}
+.panel{background:var(--cream);margin:12px 20px 24px;border-radius:10px;box-shadow:0 2px 0 var(--wood-dd),0 0 0 3px var(--wood-d);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px 6px;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--muted)}
+h1{font-size:22px;margin:0}
+.badge{font-weight:700;font-size:12px;padding:4px 8px;border-radius:4px;background:var(--teal);color:#fff}
+.badge.stale{background:#7a4b00}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:0 16px 8px;font-size:14px}
+select,button{font:inherit}
+.strip{position:relative;display:flex;align-items:stretch;background:linear-gradient(var(--wood) 0 85%,var(--wood-d) 85%);border-top:2px solid var(--wood-dd);border-bottom:3px solid var(--wood-dd)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;flex:1;padding:6px 6px 0}
+.tab{flex:0 0 auto;scroll-snap-align:start;min-height:48px;min-width:44px;border:2px solid var(--wood-dd);border-bottom:0;border-radius:6px 6px 0 0;background:#e4cfa8;color:var(--ink);padding:6px 14px;cursor:pointer;text-align:left;white-space:nowrap;max-width:16em}
+.tab .l{display:block;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.tab .s{display:block;font-size:12px;color:var(--muted)}
+.tab:hover{background:#efdcb9}
+.tab[aria-selected=true]{background:var(--parch);box-shadow:inset 0 -4px 0 var(--teal-l);font-weight:700}
+.tab:focus-visible,.desk:focus-visible,.scroll:focus-visible,.pop button:focus-visible,.pop summary:focus-visible{outline:3px solid #000;outline-offset:2px;box-shadow:0 0 0 6px #fff}
+.scroll{min-width:44px;border:0;background:#0000001f;color:#fff;cursor:pointer;font-size:20px}
+.scroll[hidden]{display:none}
+.roomhead{padding:10px 16px;font-weight:600;background:var(--parch);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.roomhead .hint{font-weight:400;font-size:13px;color:var(--muted)}
+.notice{margin:8px 16px 0;padding:6px 10px;background:#fbe3c0;border-left:4px solid #7a4b00}
+.scene{position:relative;padding:200px 24px 28px;min-height:600px;image-rendering:pixelated;
+  background-image:var(--shell),var(--wall),var(--floor);background-repeat:no-repeat,repeat-x,repeat;
+  background-size:896px 576px,128px 264px,96px 64px;background-position:0 0,0 0,0 0;background-color:#8a5a3b}
+.modules{display:flex;flex-wrap:wrap;gap:32px 40px}
+.module{display:grid;grid-template-columns:repeat(2,192px);gap:20px 16px}
+.desk{position:relative;display:flex;flex-direction:column;align-items:center;width:192px;border:0;padding:0;background:transparent;cursor:pointer;color:var(--ink);text-align:center;border-radius:8px}
+.desk.vacant{cursor:default}
+.desk[aria-expanded=true] .plaque{background:#fff;box-shadow:0 0 0 3px var(--teal-l)}
+.art{position:relative;width:192px;height:192px;display:block}
+.art img{position:absolute;inset:0;width:192px;height:192px;image-rendering:pixelated}
+.plaque{margin-top:-6px;min-width:150px;max-width:192px;background:var(--parch);border:2px solid var(--wood-dd);border-radius:6px;padding:4px 8px;box-shadow:0 2px 0 var(--wood-dd)}
+.name{font-weight:700;display:block}
+.st{display:flex;gap:4px;align-items:center;justify-content:center;font-size:12px;line-height:1.3}
+.st img{width:16px;height:16px;image-rendering:pixelated}
+.vacant .plaque{color:var(--muted);background:#f3e9d2cc}
+.empty{padding:30px 16px;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ---------- character stats pop-up ---------- */
+.pop{position:fixed;z-index:20;width:344px;max-width:calc(100vw - 16px);background:var(--parch);color:var(--ink);border:3px solid var(--wood-dd);border-radius:8px;
+  box-shadow:0 0 0 3px var(--wood),0 0 0 6px var(--wood-dd),0 10px 24px #0008;padding:12px 14px 10px;font-variant-numeric:tabular-nums}
+.pop[hidden]{display:none}
+.pop::before{content:"";position:absolute;top:var(--ay,32px);width:0;height:0;border:10px solid transparent;transform:translateY(-50%)}
+.pop[data-side=right]::before{left:-23px;border-right-color:var(--wood-dd)}
+.pop[data-side=left]::before{right:-23px;border-left-color:var(--wood-dd)}
+.pop[data-side=below]::before,.pop.sheet::before{display:none}
+.pop .hd{display:grid;grid-template-columns:104px 1fr auto;gap:10px;align-items:start}
+.frame{width:104px;height:104px;background:#3e4a55;border:3px solid var(--wood-dd);box-shadow:inset 0 0 0 3px var(--amber);display:grid;place-items:center;border-radius:4px}
+.frame img{width:96px;height:96px;image-rendering:pixelated}
+.pop h2{font-size:18px;margin:0;line-height:1.2}
+.pop .role{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:12px;padding:2px 7px;border-radius:10px;border:1.5px solid var(--wood-d);background:#fff;white-space:nowrap}
+.chip.room{background:var(--teal);color:#fff;border-color:#123c3f}
+.chip.dim{color:var(--muted);border-style:dashed}
+.x{min-width:44px;min-height:44px;margin:-8px -8px 0 0;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--ink);border-radius:6px}
+.sec{margin-top:10px;border-top:2px dashed #d8c39b;padding-top:8px}
+.sec h3{margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--wood-d);display:flex;justify-content:space-between;gap:6px}
+.sec h3 span{letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tile{background:#fff;border:2px solid #d8c39b;border-radius:6px;padding:6px 8px;min-height:58px}
+.tile .k{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile .v{display:block;font-size:22px;font-weight:700;line-height:1.15}
+.tile .n{display:block;font-size:11.5px;color:var(--muted)}
+.tile.na .v{font-size:15px;font-weight:600;color:var(--muted);padding-top:4px}
+.bar{position:relative;height:10px;margin:8px 0 2px;background:#e8dcc0;border:2px solid var(--wood-dd);border-radius:2px;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--teal-l) 0 6px,var(--teal) 6px 8px)}
+.bar.over i{background:repeating-linear-gradient(90deg,#c9705a 0 6px,#9a4a32 6px 8px)}
+.meta{font-size:12px;color:var(--muted)}
+.meta b{color:var(--ink)}
+.acc{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:#fff;border:2px solid #d8c39b;border-radius:6px;padding:6px 10px}
+.acc .big{font-size:30px;font-weight:800;line-height:1}
+.acc .big small{font-size:14px;font-weight:600;color:var(--muted)}
+.meter{display:flex;gap:2px;margin:2px 0 4px}
+.meter b{width:14px;height:10px;border:1.5px solid var(--wood-dd);background:#efe5cc}
+.meter b.on{background:var(--amber)}
+details{margin-top:6px;font-size:12.5px}
+summary{cursor:pointer;min-height:32px;display:flex;align-items:center;color:var(--teal)}
+details table{width:100%;border-collapse:collapse}
+details td{padding:2px 0;border-bottom:1px dotted #d8c39b}
+details td:last-child{text-align:right}
+.foot{margin-top:8px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.foot a{color:var(--teal);font-weight:600}
+.pop.sheet{left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-width:none;max-height:78vh;overflow:auto;border-radius:12px 12px 0 0;box-shadow:0 0 0 3px var(--wood-dd),0 -8px 24px #0009}
+.pop.sheet .grab{display:block;width:44px;height:5px;border-radius:3px;background:#c9b48a;margin:-4px auto 8px}
+.grab{display:none}
+@media (max-width:1023px){.modules{flex-direction:column}}
+@media (max-width:599px){.panel{margin:8px}.scene{padding:150px 10px 20px;background-size:672px 432px,96px 198px,72px 48px}
+  .module{grid-template-columns:1fr;justify-items:center}}
+@media (min-width:430px) and (max-width:599px){.module{grid-template-columns:repeat(2,192px)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+<script src="preview-assets.js"></script>
+</head>
+<body>
+<header class="top">
+<span class="mock">Interaction mock: fictional statuses and telemetry numbers, kit art from ART-ROOMS-001 (504). Not live data and not the production UI.</span>
+</header>
+<section class="panel" aria-labelledby="office-title">
+<div class="panel-head"><div><span class="eyebrow">THE OFFICE</span><h1 id="office-title">Your workplace</h1></div><span id="badge" class="badge">MOCK</span></div>
+<div class="controls">
+<label>Example organization <select id="case"></select></label>
+<label><input type="checkbox" id="stale"> Simulate stale snapshot</label>
+<button type="button" id="drop">Simulate selected room losing its members</button>
+</div>
+<div id="tabsarea"></div>
+<div id="status" class="sr" role="status" aria-live="polite"></div>
+</section>
+<div id="pop" class="pop" role="dialog" aria-modal="false" hidden></div>
+<script id="vectors" type="application/json">{
+  "contract": "room-grouping-tabs-v2.md",
+  "basis": "department-then-role",
+  "cases": [
+    {
+      "id": "current-organization",
+      "description": "This organization's registered active employees on 2026-12-16 (read-only snapshot of employee records). Illustrative: the live records, not this file, decide rooms.",
+      "employees": [
+        {
+          "id": "emp-0001",
+          "name": "Oliver",
+          "role": "Project Planner",
+          "department": "Planning",
+          "status": "active"
+        },
+        {
+          "id": "emp-0002",
+          "name": "Alex",
+          "role": "Software Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0003",
+          "name": "Maya",
+          "role": "Pixel Artist and Animator",
+          "department": "Art",
+          "status": "active"
+        },
+        {
+          "id": "emp-0004",
+          "name": "Quinn",
+          "role": "Quality Assurance Engineer",
+          "department": "Quality",
+          "status": "active"
+        },
+        {
+          "id": "emp-0005",
+          "name": "Riley",
+          "role": "Character Art and Animation QA Engineer",
+          "department": "Quality",
+          "status": "active"
+        },
+        {
+          "id": "emp-0006",
+          "name": "Jordan",
+          "role": "Multiplayer Networking Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0007",
+          "name": "Sam",
+          "role": "Unity Gameplay and Presentation Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0008",
+          "name": "Avery",
+          "role": "Lead Game Designer",
+          "department": "Game Design",
+          "status": "active"
+        },
+        {
+          "id": "emp-0009",
+          "name": "Morgan",
+          "role": "Gameplay Animator",
+          "department": "Animation",
+          "status": "active"
+        },
+        {
+          "id": "emp-0010",
+          "name": "Ellis",
+          "role": "Game Sound Engineer",
+          "department": "Audio",
+          "status": "active"
+        },
+        {
+          "id": "emp-0011",
+          "name": "Rowan",
+          "role": "Senior 3D Character Modeler",
+          "department": "Art",
+          "status": "active"
+        },
+        {
+          "id": "emp-0012",
+          "name": "Casey",
+          "role": "Game UI/UX Developer",
+          "department": "Design",
+          "status": "active"
+        },
+        {
+          "id": "emp-0013",
+          "name": "Sienna",
+          "role": "Character Texture and Materials Artist",
+          "department": "Art",
+          "status": "active"
+        },
+        {
+          "id": "emp-0014",
+          "name": "Nico",
+          "role": "Systems Designer",
+          "department": "Game Design",
+          "status": "active"
+        }
+      ],
+      "expected_rooms": [
+        {
+          "id": "animation",
+          "label": "Animation",
+          "source": "department",
+          "members": [
+            "emp-0009"
+          ],
+          "seats": [
+            {
+              "seat_id": "animation:1-1",
+              "employee_id": "emp-0009"
+            },
+            {
+              "seat_id": "animation:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "animation:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "animation:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "art",
+          "label": "Art",
+          "source": "department",
+          "members": [
+            "emp-0003",
+            "emp-0011",
+            "emp-0013"
+          ],
+          "seats": [
+            {
+              "seat_id": "art:1-1",
+              "employee_id": "emp-0003"
+            },
+            {
+              "seat_id": "art:1-2",
+              "employee_id": "emp-0011"
+            },
+            {
+              "seat_id": "art:1-3",
+              "employee_id": "emp-0013"
+            },
+            {
+              "seat_id": "art:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "audio",
+          "label": "Audio",
+          "source": "department",
+          "members": [
+            "emp-0010"
+          ],
+          "seats": [
+            {
+              "seat_id": "audio:1-1",
+              "employee_id": "emp-0010"
+            },
+            {
+              "seat_id": "audio:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "audio:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "audio:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "design",
+          "label": "Design",
+          "source": "department",
+          "members": [
+            "emp-0012"
+          ],
+          "seats": [
+            {
+              "seat_id": "design:1-1",
+              "employee_id": "emp-0012"
+            },
+            {
+              "seat_id": "design:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "design:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "design:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "engineering",
+          "label": "Engineering",
+          "source": "department",
+          "members": [
+            "emp-0002",
+            "emp-0006",
+            "emp-0007"
+          ],
+          "seats": [
+            {
+              "seat_id": "engineering:1-1",
+              "employee_id": "emp-0002"
+            },
+            {
+              "seat_id": "engineering:1-2",
+              "employee_id": "emp-0006"
+            },
+            {
+              "seat_id": "engineering:1-3",
+              "employee_id": "emp-0007"
+            },
+            {
+              "seat_id": "engineering:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "game-design",
+          "label": "Game Design",
+          "source": "department",
+          "members": [
+            "emp-0008",
+            "emp-0014"
+          ],
+          "seats": [
+            {
+              "seat_id": "game-design:1-1",
+              "employee_id": "emp-0008"
+            },
+            {
+              "seat_id": "game-design:1-2",
+              "employee_id": "emp-0014"
+            },
+            {
+              "seat_id": "game-design:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "game-design:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "planning",
+          "label": "Planning",
+          "source": "department",
+          "members": [
+            "emp-0001"
+          ],
+          "seats": [
+            {
+              "seat_id": "planning:1-1",
+              "employee_id": "emp-0001"
+            },
+            {
+              "seat_id": "planning:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "planning:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "planning:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "quality",
+          "label": "Quality",
+          "source": "department",
+          "members": [
+            "emp-0004",
+            "emp-0005"
+          ],
+          "seats": [
+            {
+              "seat_id": "quality:1-1",
+              "employee_id": "emp-0004"
+            },
+            {
+              "seat_id": "quality:1-2",
+              "employee_id": "emp-0005"
+            },
+            {
+              "seat_id": "quality:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "quality:1-4",
+              "employee_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloned-sales-support-web",
+      "description": "A differently structured organization of customer representatives and website designers; must produce its own tabs with no code change.",
+      "employees": [
+        {
+          "id": "emp-0001",
+          "name": "Planner",
+          "role": "Project Planner",
+          "department": "Operations",
+          "status": "active"
+        },
+        {
+          "id": "emp-0002",
+          "name": "Dana",
+          "role": "Customer Support Representative",
+          "department": "Support",
+          "status": "active"
+        },
+        {
+          "id": "emp-0003",
+          "name": "Lee",
+          "role": "Customer Support Representative",
+          "department": "  support ",
+          "status": "active"
+        },
+        {
+          "id": "emp-0004",
+          "name": "Kim",
+          "role": "Account Executive",
+          "department": "Sales",
+          "status": "active"
+        },
+        {
+          "id": "emp-0005",
+          "name": "Pat",
+          "role": "Website Designer",
+          "department": "Web Design",
+          "status": "active"
+        },
+        {
+          "id": "emp-0006",
+          "name": "Rae",
+          "role": "Front-end Web Designer",
+          "department": "Web  Design",
+          "status": "active"
+        },
+        {
+          "id": "emp-0007",
+          "name": "Sky",
+          "role": "Website Designer",
+          "department": null,
+          "status": "active"
+        },
+        {
+          "id": "emp-0008",
+          "name": "Tao",
+          "role": "",
+          "department": "",
+          "status": "active"
+        },
+        {
+          "id": "emp-0009",
+          "name": "Former",
+          "role": "Customer Success Manager",
+          "department": "Customer Success",
+          "status": "inactive"
+        }
+      ],
+      "expected_rooms": [
+        {
+          "id": "operations",
+          "label": "Operations",
+          "source": "department",
+          "members": [
+            "emp-0001"
+          ],
+          "seats": [
+            {
+              "seat_id": "operations:1-1",
+              "employee_id": "emp-0001"
+            },
+            {
+              "seat_id": "operations:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "operations:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "operations:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "sales",
+          "label": "Sales",
+          "source": "department",
+          "members": [
+            "emp-0004"
+          ],
+          "seats": [
+            {
+              "seat_id": "sales:1-1",
+              "employee_id": "emp-0004"
+            },
+            {
+              "seat_id": "sales:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "sales:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "sales:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "support",
+          "label": "Support",
+          "source": "department",
+          "members": [
+            "emp-0002",
+            "emp-0003"
+          ],
+          "seats": [
+            {
+              "seat_id": "support:1-1",
+              "employee_id": "emp-0002"
+            },
+            {
+              "seat_id": "support:1-2",
+              "employee_id": "emp-0003"
+            },
+            {
+              "seat_id": "support:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "support:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "web-design",
+          "label": "Web Design",
+          "source": "department",
+          "members": [
+            "emp-0005",
+            "emp-0006"
+          ],
+          "seats": [
+            {
+              "seat_id": "web-design:1-1",
+              "employee_id": "emp-0005"
+            },
+            {
+              "seat_id": "web-design:1-2",
+              "employee_id": "emp-0006"
+            },
+            {
+              "seat_id": "web-design:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "web-design:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "website-designer",
+          "label": "Website Designer",
+          "source": "role",
+          "members": [
+            "emp-0007"
+          ],
+          "seats": [
+            {
+              "seat_id": "website-designer:1-1",
+              "employee_id": "emp-0007"
+            },
+            {
+              "seat_id": "website-designer:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "website-designer:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "website-designer:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "unassigned",
+          "label": "Unassigned",
+          "source": "unassigned",
+          "members": [
+            "emp-0008"
+          ],
+          "seats": [
+            {
+              "seat_id": "unassigned:1-1",
+              "employee_id": "emp-0008"
+            },
+            {
+              "seat_id": "unassigned:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned:1-4",
+              "employee_id": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edge-cases",
+      "description": "Slug collisions, the reserved unassigned id, accents, case and whitespace variants, role fallback, more than four members, and no department or role.",
+      "employees": [
+        {
+          "id": "emp-0001",
+          "role": "Researcher",
+          "department": "R&D",
+          "status": "active"
+        },
+        {
+          "id": "emp-0002",
+          "role": "Researcher",
+          "department": "R-D",
+          "status": "active"
+        },
+        {
+          "id": "emp-0003",
+          "role": "Coordinator",
+          "department": "Unassigned",
+          "status": "active"
+        },
+        {
+          "id": "emp-0004",
+          "role": "Analyst",
+          "department": "Études",
+          "status": "active"
+        },
+        {
+          "id": "emp-0005",
+          "role": "Support Engineer",
+          "department": null,
+          "status": "active"
+        },
+        {
+          "id": "emp-0006",
+          "role": "support engineer",
+          "department": "   ",
+          "status": "active"
+        },
+        {
+          "id": "emp-0007",
+          "role": "Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0008",
+          "role": "Engineer",
+          "department": "engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0009",
+          "role": "Engineer",
+          "department": "ENGINEERING",
+          "status": "active"
+        },
+        {
+          "id": "emp-0010",
+          "role": "Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0011",
+          "role": "Engineer",
+          "department": "Engineering",
+          "status": "active"
+        },
+        {
+          "id": "emp-0012",
+          "role": null,
+          "department": null,
+          "status": "active"
+        }
+      ],
+      "expected_rooms": [
+        {
+          "id": "engineering",
+          "label": "Engineering",
+          "source": "department",
+          "members": [
+            "emp-0007",
+            "emp-0008",
+            "emp-0009",
+            "emp-0010",
+            "emp-0011"
+          ],
+          "seats": [
+            {
+              "seat_id": "engineering:1-1",
+              "employee_id": "emp-0007"
+            },
+            {
+              "seat_id": "engineering:1-2",
+              "employee_id": "emp-0008"
+            },
+            {
+              "seat_id": "engineering:1-3",
+              "employee_id": "emp-0009"
+            },
+            {
+              "seat_id": "engineering:1-4",
+              "employee_id": "emp-0010"
+            },
+            {
+              "seat_id": "engineering:2-1",
+              "employee_id": "emp-0011"
+            },
+            {
+              "seat_id": "engineering:2-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "engineering:2-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "engineering:2-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "r-d-dacc7c16",
+          "label": "R&D",
+          "source": "department",
+          "members": [
+            "emp-0001"
+          ],
+          "seats": [
+            {
+              "seat_id": "r-d-dacc7c16:1-1",
+              "employee_id": "emp-0001"
+            },
+            {
+              "seat_id": "r-d-dacc7c16:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "r-d-dacc7c16:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "r-d-dacc7c16:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "r-d-e851bd10",
+          "label": "R-D",
+          "source": "department",
+          "members": [
+            "emp-0002"
+          ],
+          "seats": [
+            {
+              "seat_id": "r-d-e851bd10:1-1",
+              "employee_id": "emp-0002"
+            },
+            {
+              "seat_id": "r-d-e851bd10:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "r-d-e851bd10:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "r-d-e851bd10:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "support-engineer",
+          "label": "Support Engineer",
+          "source": "role",
+          "members": [
+            "emp-0005",
+            "emp-0006"
+          ],
+          "seats": [
+            {
+              "seat_id": "support-engineer:1-1",
+              "employee_id": "emp-0005"
+            },
+            {
+              "seat_id": "support-engineer:1-2",
+              "employee_id": "emp-0006"
+            },
+            {
+              "seat_id": "support-engineer:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "support-engineer:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "unassigned-2f23e841",
+          "label": "Unassigned",
+          "source": "department",
+          "members": [
+            "emp-0003"
+          ],
+          "seats": [
+            {
+              "seat_id": "unassigned-2f23e841:1-1",
+              "employee_id": "emp-0003"
+            },
+            {
+              "seat_id": "unassigned-2f23e841:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned-2f23e841:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned-2f23e841:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "etudes",
+          "label": "Études",
+          "source": "department",
+          "members": [
+            "emp-0004"
+          ],
+          "seats": [
+            {
+              "seat_id": "etudes:1-1",
+              "employee_id": "emp-0004"
+            },
+            {
+              "seat_id": "etudes:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "etudes:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "etudes:1-4",
+              "employee_id": null
+            }
+          ]
+        },
+        {
+          "id": "unassigned",
+          "label": "No department or role",
+          "source": "unassigned",
+          "members": [
+            "emp-0012"
+          ],
+          "seats": [
+            {
+              "seat_id": "unassigned:1-1",
+              "employee_id": "emp-0012"
+            },
+            {
+              "seat_id": "unassigned:1-2",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned:1-3",
+              "employee_id": null
+            },
+            {
+              "seat_id": "unassigned:1-4",
+              "employee_id": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}</script>
+<script>
+const KIT = window.ROOMS_KIT || {env:{}, people:{}};
+const scene_css = document.documentElement.style;
+scene_css.setProperty('--shell','url('+KIT.env.shell+')'); scene_css.setProperty('--wall','url('+KIT.env.wall+')'); scene_css.setProperty('--floor','url('+KIT.env.floor+')');
+const data = JSON.parse(document.getElementById('vectors').textContent);
+const caseSel = document.getElementById('case');
+data.cases.forEach(c => caseSel.append(new Option(c.id, c.id)));
+let removed = new Set();
+const VIEW_TIME = '2026-12-16T22:41:05-05:00'; // fictional telemetry.view_time
+const WEIGHTS = {token_prediction_accuracy:0.30, time_prediction_accuracy:0.25, completion:0.30, token_efficiency:0.15}; // read from telemetry.weights in production
+const TASKS = ['DATA-ROOMS-001 Room projection','UI-ROOMS-001 Room tabs','SPRITE-HIRE-001 Hire sprites','QA-ROOMS-001 Verify rooms','ART-PROPS-002 Desk props','DOC-ROOMS-001 Handoff notes'];
+const HOSTS = ['Codex','Grok Bot','API runner'];
+/* Fictional per-employee stats in the shape of the contract's character_stats projection (room-grouping-tabs-v2.md section 12).
+   Six scenarios cover: normal, overrun + partial tokens, no active task, no prediction + usage unavailable, late prediction, nothing reported. */
+function stats(id){
+  const n = parseInt(id.replace(/\D/g,''),10)||0, k = n % 6, task = TASKS[n % TASKS.length];
+  const base = {employee:id, presence:{state:'no-active-claim', host_family:null, signal_age_seconds:null}, current_task:null, review:false,
+    usage_total:{total_tokens:null, total_is_lower_bound:false, sessions:0, observed_sessions:0, partial_sessions:0, unavailable_sessions:0},
+    accuracy:{score:null, scored_points:0, incomplete_points:0, latest_score:null, inputs:null}};
+  const active = (pred, el, tok, label, extra) => ({project:'virtual-workplace-v2-rooms', task:task.split(' ')[0], title:task.split(' ').slice(1).join(' '),
+    started_at:'2026-12-16T21:30:00-05:00', predicted_seconds:pred, prediction_late:false, elapsed_seconds:el, elapsed_basis:'session-active-span',
+    tokens:{total_tokens:tok, label:label, is_lower_bound:label!=='observed', sessions_counted:1, input_tokens:null, output_tokens:null}, ...extra});
+  if(k===0) return {...base, presence:{state:'active-host-reported', host_family:'Codex', signal_age_seconds:120},
+    current_task:active(2700, 1920, 18240, 'observed', {tokens:{total_tokens:18240,label:'observed',is_lower_bound:false,sessions_counted:1,input_tokens:15110,output_tokens:3130}}),
+    usage_total:{total_tokens:412960, total_is_lower_bound:false, sessions:14, observed_sessions:14, partial_sessions:0, unavailable_sessions:0},
+    accuracy:{score:0.8214, scored_points:6, incomplete_points:1, latest_score:0.88, inputs:{token_prediction_accuracy:0.79,time_prediction_accuracy:0.84,completion:0.93,token_efficiency:0.71}}};
+  if(k===1) return {...base, presence:{state:'active-host-reported', host_family:'Grok Bot', signal_age_seconds:300},
+    current_task:active(1800, 2820, 9880, 'partial', {}),
+    usage_total:{total_tokens:233400, total_is_lower_bound:true, sessions:11, observed_sessions:8, partial_sessions:2, unavailable_sessions:1},
+    accuracy:{score:0.7412, scored_points:4, incomplete_points:3, latest_score:0.69, inputs:{token_prediction_accuracy:0.66,time_prediction_accuracy:0.61,completion:0.9,token_efficiency:0.82}}};
+  if(k===2) return {...base, review:true,
+    usage_total:{total_tokens:98450, total_is_lower_bound:false, sessions:5, observed_sessions:5, partial_sessions:0, unavailable_sessions:0},
+    accuracy:{score:0.9105, scored_points:3, incomplete_points:0, latest_score:0.94, inputs:{token_prediction_accuracy:0.9,time_prediction_accuracy:0.88,completion:1,token_efficiency:0.86}}};
+  if(k===3) return {...base, presence:{state:'active-host-unreported', host_family:null, signal_age_seconds:null},
+    current_task:active(null, 1260, null, 'unavailable', {}),
+    usage_total:{total_tokens:51200, total_is_lower_bound:true, sessions:4, observed_sessions:2, partial_sessions:0, unavailable_sessions:2},
+    accuracy:{score:null, scored_points:0, incomplete_points:2, latest_score:null, inputs:null}};
+  if(k===4) return {...base, presence:{state:'active-host-reported', host_family:'Codex', signal_age_seconds:60},
+    current_task:active(7200, 4320, 64310, 'observed', {prediction_late:true}),
+    usage_total:{total_tokens:1204880, total_is_lower_bound:false, sessions:31, observed_sessions:31, partial_sessions:0, unavailable_sessions:0},
+    accuracy:{score:0.6733, scored_points:12, incomplete_points:2, latest_score:0.71, inputs:{token_prediction_accuracy:0.58,time_prediction_accuracy:0.62,completion:0.85,token_efficiency:0.6}}};
+  return base;
+}
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined && text!==null) e.textContent=text; return e; }
+function img(src, cls, alt){ const i=el('img',cls); i.src=src||''; i.alt=alt||''; if(!alt) i.setAttribute('aria-hidden','true'); return i; }
+function currentCase(){ return data.cases.find(c=>c.id===caseSel.value); }
+function rooms(){ return currentCase().expected_rooms.filter(r=>!removed.has(r.id)); }
+function emp(c,id){ return c.employees.find(x=>x.id===id) || {id}; }
+function hashRoom(){ const m=location.hash.match(/^#office\/room=([a-z0-9-]+)$/); return m?m[1]:null; }
+function claimed(id){ return !!stats(id).current_task; }
+function counts(r){ let cl=0,rv=0; r.members.forEach(id=>{const s=stats(id); if(s.current_task)cl++; if(s.review)rv++;}); return {cl,rv}; }
+const fmtN = n => n.toLocaleString('en-US');
+function dur(s){ if(s===null||s===undefined) return null; const m=Math.round(s/60); if(m<60) return m+'m'; return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'; }
+function tok(n, lb, label){ if(label==='unavailable' || n===null || n===undefined) return null; return (lb?'\u2265 ':'')+fmtN(n); }
+function presenceText(p){
+  if(p.state==='active-host-reported') return {sym:'\u25C6', text:'Working in '+p.host_family, sub:'reported '+Math.round(p.signal_age_seconds/60)+'m ago'};
+  if(p.state==='active-stale-unverified') return {sym:'\u25C8', text:'Working \u00b7 report stale', sub:'activity not verified'};
+  if(p.state==='active-host-unreported') return {sym:'\u25C7', text:'Working \u00b7 host not reported', sub:''};
+  return {sym:'\u2013', text:'No active claim', sub:''};
+}
+let selected=null, openFor=null, lastDesk=null;
+const pop=document.getElementById('pop');
+function closePop(restore){
+  if(pop.hidden) return; pop.hidden=true; pop.replaceChildren();
+  document.querySelectorAll('.desk[aria-expanded=true]').forEach(d=>d.setAttribute('aria-expanded','false'));
+  const d=lastDesk; openFor=null; if(restore && d && document.body.contains(d)) d.focus();
+}
+function tile(k, v, note, cls){ const t=el('div','tile'+(v===null?' na':'')+(cls?' '+cls:'')); t.append(el('span','k',k), el('span','v', v===null? note.na : v)); if(note.sub) t.append(el('span','n',note.sub)); return t; }
+function buildPop(c, id, room){
+  const e=emp(c,id), s=stats(id), who=KIT.people[c.id+'|'+id];
+  pop.replaceChildren(); pop.append(el('span','grab'));
+  pop.setAttribute('aria-labelledby','pop-name'); pop.setAttribute('aria-describedby','pop-asof');
+  const hd=el('div','hd'), fr=el('div','frame'); fr.append(img(who?who.portrait:KIT.env.placeholder_portrait,'', (e.name||id)+' portrait'));
+  const info=el('div'); const h=el('h2',null,e.name||id); h.id='pop-name'; h.tabIndex=-1;
+  info.append(h, el('div','role',(e.role||'Role unavailable')));
+  const chips=el('div','chips'); chips.append(el('span','chip room',room.label));
+  const p=presenceText(s.presence), pc=el('span','chip'+(s.presence.state==='no-active-claim'?' dim':''),p.sym+' '+p.text); pc.title=p.sub? p.text+' \u00b7 '+p.sub+'. Based on records, not a live process check.' : p.text; chips.append(pc);
+  info.append(chips);
+  const x=el('button','x','\u00D7'); x.type='button'; x.setAttribute('aria-label','Close stats for '+(e.name||id)); x.addEventListener('click',()=>closePop(true));
+  hd.append(fr, info, x); pop.append(hd);
+  // Current task time
+  const ct=s.current_task, s1=el('section','sec'); s1.setAttribute('aria-label','Current task time');
+  const h1=el('h3','', 'Current task'); h1.append(el('span',null, ct? ct.task+' \u00b7 '+ct.title : 'none'));
+  s1.append(h1);
+  const pr=el('div','pair');
+  if(!ct){ pr.append(tile('Predicted',null,{na:'No active task'}), tile('Elapsed',null,{na:'No active task'})); s1.append(pr); }
+  else {
+    pr.append(tile('Predicted', dur(ct.predicted_seconds), {na:'No prediction', sub: ct.predicted_seconds===null? 'not committed before work' : (ct.prediction_late? 'late: committed after work began' : 'committed before work')}),
+              tile('Elapsed', dur(ct.elapsed_seconds), {na:'Unavailable', sub:'since claim at '+ct.started_at.slice(11,16)+' ET'}));
+    s1.append(pr);
+    if(ct.predicted_seconds){
+      const r=ct.elapsed_seconds/ct.predicted_seconds, over=r>1, b=el('div','bar'+(over?' over':'')), i=el('i'); i.style.width=Math.min(100,Math.round(r*100))+'%'; b.append(i); b.setAttribute('aria-hidden','true'); s1.append(b);
+      s1.append(el('div','meta', over? '\u25B2 '+dur(ct.elapsed_seconds-ct.predicted_seconds)+' over prediction ('+Math.round(r*100)+'%)' : Math.round(r*100)+'% of prediction used \u00b7 '+dur(ct.predicted_seconds-ct.elapsed_seconds)+' left'));
+    }
+  }
+  pop.append(s1);
+  // Tokens
+  const s2=el('section','sec'); s2.setAttribute('aria-label','Token usage'); s2.append(el('h3',null,'Tokens'));
+  const tp=el('div','pair'), u=s.usage_total;
+  if(!ct) tp.append(tile('Current task',null,{na:'No active task'}));
+  else { const t=ct.tokens, v=tok(t.total_tokens,t.is_lower_bound,t.label);
+    tp.append(tile('Current task', v, {na:'Usage not reported', sub: t.label==='observed'? '\u25CF observed'+(t.input_tokens!==null? ' \u00b7 '+fmtN(t.input_tokens)+' in \u00b7 '+fmtN(t.output_tokens)+' out':'') : t.label==='partial'? '\u25D0 partial (lower bound)' : '\u25CB not reported, never shown as 0'})); }
+  const tv=tok(u.total_tokens,u.total_is_lower_bound,u.total_tokens===null?'unavailable':'x');
+  tp.append(tile('Total', tv, {na:'Usage not reported', sub: u.sessions? (u.total_is_lower_bound? 'observed '+u.observed_sessions+' of '+u.sessions+' sessions' : 'all '+u.sessions+' sessions observed') : 'no reported sessions'}));
+  s2.append(tp); pop.append(s2);
+  // Accuracy
+  const s3=el('section','sec'); s3.setAttribute('aria-label','Total accuracy score'); const a=s.accuracy;
+  const h3=el('h3',null,'Total accuracy'); h3.append(el('span',null, a.score===null? '' : 'average of '+a.scored_points+' scored task'+(a.scored_points===1?'':'s'))); s3.append(h3);
+  const box=el('div','acc');
+  if(a.score===null){ box.append(el('div','big', 'Pending')); box.append(el('div','meta', a.incomplete_points? a.incomplete_points+' task'+(a.incomplete_points===1?'':'s')+' incomplete (missing prediction or usage). Scores appear once a prediction is committed before work and the work is reviewed.' : 'No scored tasks yet.')); }
+  else {
+    const pct=Math.round(a.score*100), big=el('div','big', String(pct)); big.append(el('small',null,'%')); box.append(big);
+    const right=el('div'), mt=el('div','meter'); mt.setAttribute('aria-hidden','true'); for(let i=0;i<10;i++){ const b=el('b'); if(i<Math.round(a.score*10)) b.className='on'; mt.append(b); }
+    right.append(mt, el('div','meta','Composite '+a.score.toFixed(2)+' \u00b7 latest '+a.latest_score.toFixed(2)+(a.incomplete_points? ' \u00b7 '+a.incomplete_points+' incomplete not counted':'')));
+    box.append(right);
+  }
+  s3.append(box);
+  if(a.inputs){ const d=el('details'), sm=el('summary',null,'Breakdown (average of scored tasks)'); d.append(sm); const t=el('table');
+    [['Token prediction accuracy','token_prediction_accuracy'],['Time prediction accuracy','time_prediction_accuracy'],['Completion','completion'],['Token efficiency','token_efficiency']].forEach(([lab,key])=>{ const tr=el('tr'); tr.append(el('td',null,lab+' ('+Math.round(WEIGHTS[key]*100)+'%)'), el('td',null,a.inputs[key].toFixed(2))); t.append(tr); });
+    d.append(t); s3.append(d); }
+  pop.append(s3);
+  const f=el('div','foot'); const asof=el('span',null,'As of 22:41 ET \u00b7 records, not live process checks'); asof.id='pop-asof'; const ln=el('a',null,'Full telemetry \u2192'); ln.href='#office/employee='+id; f.append(asof, ln); pop.append(f);
+}
+function place(desk){
+  const vw=document.documentElement.clientWidth, vh=window.innerHeight;
+  if(vw<600){ pop.classList.add('sheet'); pop.dataset.side='sheet'; pop.style.left=''; pop.style.top='';
+    requestAnimationFrame(()=>{ const a=desk.querySelector('.art').getBoundingClientRect(), top=pop.getBoundingClientRect().top; if(a.top+a.height*0.6>top) window.scrollBy(0, a.top+a.height*0.6-top+8); });
+    return; }
+  pop.classList.remove('sheet');
+  const r=desk.querySelector('.art').getBoundingClientRect(), w=pop.offsetWidth, h=pop.offsetHeight, g=14;
+  let side='right', x=r.right+g;
+  if(x+w>vw-8){ side='left'; x=r.left-g-w; }
+  if(x<8){ side='below'; x=Math.max(8,Math.min(vw-w-8,r.left)); }
+  let y = side==='below'? r.bottom+g : r.top + r.height/2 - 60;
+  y=Math.max(8,Math.min(vh-h-8,y));
+  pop.style.left=Math.round(x)+'px'; pop.style.top=Math.round(y)+'px'; pop.dataset.side=side;
+  pop.style.setProperty('--ay', Math.max(18,Math.min(h-18, r.top+r.height*0.35-y))+'px');
+}
+function openPop(desk, id, room){
+  if(openFor===id){ closePop(true); return; }
+  closePop(false); lastDesk=desk; openFor=id; buildPop(currentCase(), id, room); pop.hidden=false; desk.setAttribute('aria-expanded','true'); place(desk);
+  pop.querySelector('.x').focus();
+}
+pop.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'){ ev.preventDefault(); closePop(true); return; }
+  if(ev.key==='Tab'){ const f=[...pop.querySelectorAll('button,summary,a[href]')]; if(!f.length) return;
+    if(!ev.shiftKey && document.activeElement===f[f.length-1]){ ev.preventDefault(); f[0].focus(); }
+    else if(ev.shiftKey && document.activeElement===f[0]){ ev.preventDefault(); f[f.length-1].focus(); } }
+});
+document.addEventListener('pointerdown',ev=>{ if(!pop.hidden && !pop.contains(ev.target) && !ev.target.closest('.desk')) closePop(false); });
+window.addEventListener('resize',()=>{ if(!pop.hidden && lastDesk) place(lastDesk); });
+window.addEventListener('scroll',()=>{ if(!pop.hidden && lastDesk) place(lastDesk); }, {passive:true});
+function render(focusTab){
+  closePop(false);
+  const c=currentCase(), rs=rooms(), area=document.getElementById('tabsarea'); area.replaceChildren();
+  const stale=document.getElementById('stale').checked;
+  document.getElementById('badge').textContent = stale ? 'STALE' : 'MOCK'; document.getElementById('badge').classList.toggle('stale', stale);
+  if(!rs.length){ area.append(el('p','empty','No active employees are registered yet.')); return; }
+  const wanted=hashRoom()||selected, prevSel=selected;
+  selected = rs.some(r=>r.id===wanted) ? wanted : rs[0].id;
+  if(prevSel && prevSel!==selected && !rs.some(r=>r.id===prevSel)){ const first=rs.find(r=>r.id===selected); document.getElementById('status').textContent='That room no longer has active members. Showing '+first.label+'.'; }
+  if(hashRoom()!==selected) history.replaceState(null,'','#office/room='+selected);
+  const strip=el('div','strip'), left=el('button','scroll','\u2039'), right=el('button','scroll','\u203A');
+  left.type=right.type='button'; left.setAttribute('aria-label','Previous rooms'); right.setAttribute('aria-label','Next rooms');
+  const list=el('div','tabs'); list.setAttribute('role','tablist'); list.setAttribute('aria-label','Office rooms');
+  rs.forEach(r=>{
+    const k=counts(r), t=el('button','tab'); t.type='button'; t.id='room-tab-'+r.id; t.setAttribute('role','tab');
+    t.setAttribute('aria-controls','room-panel'); const on=r.id===selected; t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1; t.title=r.label;
+    const extra=[k.cl?k.cl+' claimed':'',k.rv?k.rv+' review':''].filter(Boolean);
+    t.append(el('span','l',r.label+' '+r.members.length)); if(extra.length) t.append(el('span','s',extra.join(' \u00b7 ')));
+    t.setAttribute('aria-label', r.label+', '+r.members.length+(r.members.length===1?' person':' people')+(k.cl?', '+k.cl+' claimed':'')+(k.rv?', '+k.rv+' awaiting review':''));
+    t.addEventListener('click',()=>choose(r.id,true));
+    t.addEventListener('keydown',ev=>{ const i=rs.findIndex(x=>x.id===r.id); let j=null;
+      if(ev.key==='ArrowRight') j=(i+1)%rs.length; else if(ev.key==='ArrowLeft') j=(i-1+rs.length)%rs.length; else if(ev.key==='Home') j=0; else if(ev.key==='End') j=rs.length-1;
+      if(j!==null){ ev.preventDefault(); choose(rs[j].id,false,true); } });
+    list.append(t);
+  });
+  const upd=()=>{ left.hidden=list.scrollLeft<=0; right.hidden=list.scrollLeft+list.clientWidth>=list.scrollWidth-1; };
+  left.onclick=()=>list.scrollBy({left:-list.clientWidth*0.8}); right.onclick=()=>list.scrollBy({left:list.clientWidth*0.8});
+  list.addEventListener('scroll',upd); strip.append(left,list,right); area.append(strip);
+  const r=rs.find(x=>x.id===selected), k=counts(r);
+  const panel=el('div'); panel.id='room-panel'; panel.setAttribute('role','tabpanel'); panel.setAttribute('aria-labelledby','room-tab-'+r.id); panel.tabIndex=-1;
+  const rh=el('div','roomhead'); rh.append(img(KIT.env.sprig,''), el('span',null,r.label+' \u00b7 '+r.members.length+(r.members.length===1?' person':' people')+(k.cl?' \u00b7 '+k.cl+' claimed':'')), el('span','hint','Select a person to open their stats'));
+  panel.append(rh);
+  if(stale) panel.append(el('p','notice','Showing the snapshot from 20:41:05 ET. Live updates are unavailable.'));
+  const scene=el('div','scene'), mods=el('div','modules');
+  for(let mi=0;mi<r.seats.length/4;mi++){
+    const mod=el('div','module'); mod.setAttribute('role','group'); mod.setAttribute('aria-label','Workstation module '+(mi+1));
+    r.seats.slice(mi*4,mi*4+4).forEach(s=>{
+      const art=el('span','art'); art.setAttribute('aria-hidden','true');
+      if(!s.employee_id){ art.append(img(KIT.env.vacant)); const d=el('div','desk vacant'); const pl=el('div','plaque'); pl.append(el('span','name','Vacant')); d.append(art,pl); mod.append(d); return; }
+      const e=emp(c,s.employee_id), st=stats(s.employee_id), who=KIT.people[c.id+'|'+s.employee_id];
+      art.append(img(KIT.env.back), img(KIT.env.desk), img(who?who.seat:KIT.env.placeholder));
+      const d=el('button','desk'); d.type='button'; d.setAttribute('aria-haspopup','dialog'); d.setAttribute('aria-expanded','false'); d.setAttribute('aria-controls','pop');
+      const pl=el('div','plaque'); pl.append(el('span','name',e.name||s.employee_id));
+      const lines=[];
+      if(st.current_task) lines.push(['st_claimed','\u25B6','Claimed: '+st.current_task.task]);
+      if(st.review) lines.push(['st_review','\u25C6','Awaiting review']);
+      if(!st.current_task) lines.push(['st_noclaim','\u25CB','No claim']);
+      lines.forEach(([ic,sym,tx])=>{ const l=el('span','st'); l.append(img(KIT.env[ic]), el('span',null,tx)); pl.append(l); });
+      d.append(art,pl);
+      d.setAttribute('aria-label', (e.name||s.employee_id)+', '+(e.role||'role unavailable')+'. '+lines.map(x=>x[2]).join('. ')+'. Opens character stats.');
+      d.dataset.employee=s.employee_id; d.dataset.seat=s.seat_id;
+      d.addEventListener('click',()=>openPop(d, s.employee_id, r));
+      mod.append(d);
+    });
+    mods.append(mod);
+  }
+  scene.append(mods); panel.append(scene); area.append(panel);
+  requestAnimationFrame(()=>{ upd(); const t=document.getElementById('room-tab-'+selected); t.scrollIntoView({block:'nearest',inline:'nearest'}); if(focusTab) t.focus(); });
+}
+function choose(id,push,focus){ selected=id; const h='#office/room='+id; if(push) history.pushState(null,'',h); else history.replaceState(null,'',h); render(focus || document.activeElement?.getAttribute('role')==='tab'); }
+window.addEventListener('hashchange',()=>{ if(/^#office\/room=/.test(location.hash) || location.hash==='#office') render(); });
+window.addEventListener('popstate',()=>render());
+caseSel.addEventListener('change',()=>{removed=new Set(); history.replaceState(null,'','#office'); selected=null; render();});
+document.getElementById('stale').addEventListener('change',()=>render());
+document.getElementById('drop').addEventListener('click',()=>{ removed.add(selected); render(true); });
+render();
+</script>
+</body>
+</html>

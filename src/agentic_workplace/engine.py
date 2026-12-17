@@ -783,6 +783,8 @@ class Engine:
             if expected_submission is not None and str(submission) != str(expected_submission):
                 raise WorkplaceError("Submission changed since it was inspected; inspect again")
             cursor = db.execute("INSERT INTO reviews(submission,reviewer,decision,evidence,created_at) VALUES (?,?,?,?,?)", (submission, reviewer, decision, evidence, now()))
+            from .telemetry import record_review_outcome
+            record_review_outcome(db, submission, cursor.lastrowid, decision)
             self._review_notice(db, "result", cursor.lastrowid, project, task_id, reviewer, [task["owner"]],
                 f"{project}/{task_id} submission {submission}: {decision}. Inspect task-show for the full review evidence. "
                 "Acknowledge this decision; if rejected, address the feedback before resubmitting.")

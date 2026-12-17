@@ -1,0 +1,353 @@
+{
+ "generator_version": "rooms-kit-2",
+ "seat": [
+  96,
+  96
+ ],
+ "portrait_box": [
+  24,
+  0,
+  48,
+  48
+ ],
+ "palette": {
+  "wood": "#b47a4b",
+  "wood_light": "#d6a06b",
+  "wood_dark": "#7c4f31",
+  "wood_deep": "#5a3823",
+  "brick": "#a5523a",
+  "mortar": "#cdb59c",
+  "plaster": "#eadfc8",
+  "cream": "#f3e9d2",
+  "slate": "#3e4a55",
+  "slate_light": "#5d6c78",
+  "metal": "#2b2e34",
+  "steel": "#8e979e",
+  "teal": "#1f5f63",
+  "teal_light": "#3a8a8c",
+  "sage": "#8faa86",
+  "sage_dark": "#5f7d5a",
+  "leaf": "#3f7a3c",
+  "leaf_light": "#6aa654",
+  "leaf_dark": "#2a5230",
+  "green_deep": "#2f5d50",
+  "terracotta": "#b8613f",
+  "amber": "#d99a2b",
+  "sky": "#cfe2e6",
+  "sky_low": "#f2e8cf",
+  "screen": "#142028",
+  "paper": "#fbf6ea",
+  "charcoal": "#34363d",
+  "rose": "#d9837a"
+ },
+ "skin_tones": [
+  "#f6dcc6",
+  "#eec3a0",
+  "#dca57c",
+  "#c68a5f",
+  "#a86e47",
+  "#8a5434",
+  "#6c3f27",
+  "#4e2c1c"
+ ],
+ "hair_colors": [
+  "#2a1d18",
+  "#3d2a20",
+  "#5c3a24",
+  "#7d4a28",
+  "#a0522d",
+  "#c9853f",
+  "#e0bf74",
+  "#8c8f97",
+  "#d9d4cc",
+  "#1f2a33",
+  "#2f6f73",
+  "#b9576f"
+ ],
+ "top_colors": [
+  "#1f5f63",
+  "#6f8f6c",
+  "#b8613f",
+  "#c99a3a",
+  "#34466b",
+  "#6b4a6b",
+  "#4b5a66",
+  "#e7dcc2",
+  "#2f5d50",
+  "#9a4a32",
+  "#5a7fa0",
+  "#3a3b44"
+ ],
+ "bottom_colors": [
+  "#2d3440",
+  "#4a3b2f",
+  "#3b4a5e",
+  "#5b5b4f",
+  "#6b5440",
+  "#262a30"
+ ],
+ "shoe_colors": [
+  "#26262b",
+  "#5a3b2a",
+  "#e8e2d6",
+  "#7a2f2a"
+ ],
+ "iris_colors": [
+  "#5a3a22",
+  "#3d6b8a",
+  "#4f7a45",
+  "#6b5a3a",
+  "#2a2a2a"
+ ],
+ "hair_styles": [
+  "afro",
+  "bob",
+  "bun",
+  "buzz",
+  "curly",
+  "long",
+  "ponytail",
+  "puffs",
+  "short",
+  "sidepart",
+  "spiky"
+ ],
+ "top_styles": [
+  "blazer",
+  "cardigan",
+  "collared",
+  "hoodie",
+  "sweater",
+  "tee",
+  "turtleneck"
+ ],
+ "eyes": [
+  "round",
+  "happy",
+  "wide",
+  "sleepy"
+ ],
+ "brows": [
+  "flat",
+  "arched",
+  "soft"
+ ],
+ "mouths": [
+  "smile",
+  "grin",
+  "small",
+  "smirk"
+ ],
+ "facial_hair": [
+  "none",
+  "none",
+  "none",
+  "none",
+  "none",
+  "beard",
+  "stubble",
+  "mustache",
+  "goatee"
+ ],
+ "glasses": [
+  "square",
+  "round"
+ ],
+ "glasses_colors": [
+  "#22252b",
+  "#6b3f22",
+  "#c8a24a"
+ ],
+ "cue_slots": {
+  "headset": "ears",
+  "headphones": "ears",
+  "glasses": "face",
+  "tie": "torso",
+  "badge": "torso",
+  "stylus": "right-hand",
+  "magnifier": "right-hand",
+  "clipboard": "left-arm",
+  "notebook": "left-arm",
+  "sketchbook": "left-arm"
+ },
+ "cue_rules": [
+  {
+   "cue": "headset",
+   "words": [
+    "support",
+    "customer",
+    "service",
+    "representative",
+    "helpdesk",
+    "success",
+    "reception",
+    "concierge"
+   ]
+  },
+  {
+   "cue": "tie",
+   "words": [
+    "sales",
+    "account",
+    "business",
+    "marketing",
+    "partnerships",
+    "finance",
+    "legal",
+    "executive"
+   ]
+  },
+  {
+   "cue": "magnifier",
+   "words": [
+    "qa",
+    "quality",
+    "test",
+    "tester",
+    "testing",
+    "verification",
+    "audit",
+    "auditor",
+    "inspector"
+   ]
+  },
+  {
+   "cue": "headphones",
+   "words": [
+    "sound",
+    "audio",
+    "music",
+    "composer",
+    "podcast",
+    "voice"
+   ]
+  },
+  {
+   "cue": "stylus",
+   "words": [
+    "design",
+    "designer",
+    "artist",
+    "art",
+    "illustrator",
+    "animator",
+    "animation",
+    "ux",
+    "ui",
+    "texture",
+    "modeler",
+    "graphic",
+    "web",
+    "website",
+    "visual",
+    "creative",
+    "pixel"
+   ]
+  },
+  {
+   "cue": "badge",
+   "words": [
+    "engineer",
+    "engineering",
+    "developer",
+    "development",
+    "programmer",
+    "software",
+    "network",
+    "networking",
+    "devops",
+    "infrastructure",
+    "technician",
+    "it"
+   ]
+  },
+  {
+   "cue": "clipboard",
+   "words": [
+    "planner",
+    "planning",
+    "manager",
+    "management",
+    "coordinator",
+    "lead",
+    "director",
+    "producer",
+    "operations",
+    "administrator",
+    "scheduler",
+    "project"
+   ]
+  },
+  {
+   "cue": "notebook",
+   "words": [
+    "writer",
+    "writing",
+    "editor",
+    "content",
+    "copywriter",
+    "documentation",
+    "author",
+    "journalist"
+   ]
+  },
+  {
+   "cue": "glasses",
+   "words": [
+    "data",
+    "analyst",
+    "analytics",
+    "research",
+    "researcher",
+    "scientist",
+    "economist",
+    "systems"
+   ]
+  }
+ ],
+ "fallback_cues": [
+  "badge",
+  "notebook",
+  "glasses"
+ ],
+ "seed_bytes": {
+  "skin": 0,
+  "hair": 1,
+  "hair_color": 2,
+  "top": 3,
+  "top_color": 4,
+  "bottom_color": 5,
+  "shoes": 6,
+  "accent": 9,
+  "fallback_cue": 10,
+  "eyes": 11,
+  "brows": 12,
+  "mouth": 13,
+  "blush": 14,
+  "freckles": 15,
+  "facial": 16,
+  "glasses_chance": 17,
+  "glasses": 18,
+  "iris": 19,
+  "glasses_color": 20
+ },
+ "layer_order": [
+  "back-hair",
+  "left-arm cue",
+  "shins and shoes",
+  "hood",
+  "neck",
+  "top and arms",
+  "torso cue",
+  "ears",
+  "head",
+  "face",
+  "facial hair",
+  "front hair",
+  "brows",
+  "glasses",
+  "ear cue",
+  "right-hand cue"
+ ],
+ "note": "Shapes are code in source/kit.py; this file records every option and the seed byte that picks it."
+}
