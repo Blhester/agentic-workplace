@@ -52,7 +52,7 @@ employee records, not code.
 
 | Field | Rule |
 | --- | --- |
-| `id` | `slug(key)`: Unicode NFKD decomposition with combining marks removed (so `Études` becomes `etudes`), lowercase; ASCII letters and digits kept; every other run of characters becomes `-`; leading and trailing `-` removed. If the slug is empty, equals the reserved id `unassigned`, or collides with another room's slug, append `-` plus the first 8 hex characters of SHA-256 of the UTF-8 `key` to every room involved in that case. |
+| `id` | `slug(key)`: Unicode NFKD decomposition with combining marks removed (so `Études` becomes `etudes`), lowercase; ASCII letters and digits kept; every other run of characters becomes `-`; leading and trailing `-` removed. If the slug is empty, equals the reserved id `unassigned`, collides with another room's slug, or exceeds 160 characters, append the first 8 hex characters of SHA-256 of the UTF-8 `key` (preceded by `-` when the slug is nonempty), shortening the slug as needed to fit 160 characters. Resolve collisions between final IDs deterministically with a numeric suffix, preserving unique initial IDs. |
 | `label` | The trimmed, whitespace-collapsed `raw` text (original capitalization) of the member with the lowest employee id. |
 | `source` | `department` if any member's key came from a department, otherwise `role`; `unassigned` for the fallback room. |
 | `members` | Active employee ids in the room, ascending by id. |

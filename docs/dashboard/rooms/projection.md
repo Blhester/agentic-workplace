@@ -16,7 +16,7 @@ Implements `room-grouping-tabs-v2.md` revision 2 (UX-ROOMS-001, commit `39761a6`
 
 - **Grouping.** Each active employee is grouped by their registered `department`. A blank or missing department falls back to the `role`. The key is NFKC-normalized, trimmed, whitespace-collapsed and case-folded, so a department "Support" and a role-only "support" share one room.
 - **Room fields.**
-  - `id` is the NFKD ASCII slug. Empty, reserved (`unassigned`) or colliding slugs get `-` plus the first 8 hex characters of SHA-256 of the key.
+  - `id` is the NFKD ASCII slug, limited to 160 characters. Empty, reserved (`unassigned`), colliding or overlong slugs get the first 8 hex characters of SHA-256 of the key as a suffix; the slug is shortened if necessary. Final ID collisions are resolved deterministically with a numeric suffix, preserving unique initial IDs.
   - `label` is the lowest-id member's original text.
   - `source` is `department` if any member grouped by department, otherwise `role`.
 - **Order.** Rooms are ordered by key code point, then id. `unassigned` is always last.

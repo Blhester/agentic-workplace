@@ -32,6 +32,7 @@ ACCURACY_INPUTS = (("token_prediction_accuracy", "token_prediction_accuracy"),
                    ("token_efficiency", "token_efficiency"))
 _SPACE = re.compile(r"\s+")
 _NON_SLUG = re.compile(r"[^a-z0-9]+")
+_MAX_ROOM_ID = 160
 
 
 def _text(value):
@@ -106,8 +107,26 @@ def derive_rooms(employees, tasks=()):
         by_slug.setdefault(group["slug"], []).append(group)
     for group in groups.values():
         base = group["slug"]
-        clash = not base or base == UNASSIGNED_ID or len(by_slug[base]) > 1
-        group["id"] = (f"{base}-{_suffix(group['key'])}" if base else _suffix(group["key"])) if clash else base
+        clash = not base or base == UNASSIGNED_ID or len(by_slug[base]) > 1 or len(base) > _MAX_ROOM_ID
+        suffix = _suffix(group["key"])
+        prefix = base[:_MAX_ROOM_ID - len(suffix) - 1]
+        group["id"] = (f"{prefix}-{suffix}" if prefix else suffix) if clash else base
+    reserved = {g["id"] for g in groups.values()} | {UNASSIGNED_ID}
+    assigned = set()
+    for group in sorted(groups.values(), key=lambda g: (g["id"] != g["slug"], g["key"])):
+        candidate = group["id"]
+        if candidate in assigned:
+            suffix = _suffix(group["key"])
+            number = 2
+            while True:
+                tail = f"-{suffix}-{number}"
+                candidate = group["slug"][:_MAX_ROOM_ID - len(tail)] + tail
+                if candidate not in reserved:
+                    break
+                number += 1
+            reserved.add(candidate)
+            group["id"] = candidate
+        assigned.add(candidate)
     claimed, review = _member_status(tasks)
     ordered = sorted(groups.values(), key=lambda g: (g["key"], g["id"]))
     rooms = [{"id": g["id"], "label": g["label"],

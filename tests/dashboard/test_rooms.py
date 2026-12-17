@@ -12,6 +12,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from agentic_workplace.dashboard import rooms, snapshot
 from dashboard import telemetry_fixture
@@ -106,6 +107,43 @@ class RoomRuleTests(unittest.TestCase):
             random.Random(seed).shuffle(shuffled)
             self.assertEqual(expected, rooms.derive_rooms(shuffled))
         self.assertEqual("unassigned", expected[-1]["id"])
+
+    def test_room_ids_fit_client_limit_including_collision_suffix(self):
+        long_name = "a" * 161
+        employees = [person("emp-0001", "b" * 160), person("emp-0002", long_name),
+                     person("emp-0003", "c" * 160), person("emp-0004", "C" * 159 + "ć")]
+        derived = rooms.derive_rooms(employees)
+        ids = [room["id"] for room in derived]
+        self.assertIn("b" * 160, ids)
+        self.assertEqual(len(ids), len(set(ids)))
+        for room in derived:
+            self.assertRegex(room["id"], r"^[a-z0-9-]{1,160}$")
+            self.assertTrue(all(seat["seat_id"].startswith(room["id"] + ":") for seat in room["seats"]))
+        self.assertEqual(rooms.derive_rooms(list(reversed(employees))), derived)
+
+    def test_final_ids_disambiguate_secondary_collisions(self):
+        employees = [person("emp-0001", "Unassigned"), person("emp-0002", "unassigned-2f23e841"),
+                     person("emp-0003", "unassigned-2f23e841-2"),
+                     person("emp-0004")]
+        derived = rooms.derive_rooms(employees)
+        by_member = {room["members"][0]: room["id"] for room in derived}
+        self.assertEqual("unassigned-2f23e841", by_member["emp-0002"])
+        self.assertEqual("unassigned-2f23e841-3", by_member["emp-0001"])
+        self.assertEqual("unassigned", by_member["emp-0004"])
+        self.assertEqual(len(derived), len(set(by_member.values())))
+        self.assertEqual(rooms.derive_rooms(list(reversed(employees))), derived)
+
+    def test_long_and_empty_slug_final_collisions(self):
+        long_name = "d" * 161
+        initial = "d" * 151 + "-" + rooms._suffix(long_name)
+        employees = [person("emp-0001", long_name), person("emp-0002", initial)]
+        derived = rooms.derive_rooms(employees)
+        self.assertEqual(2, len({room["id"] for room in derived}))
+        self.assertTrue(all(re.fullmatch(r"[a-z0-9-]{1,160}", room["id"]) for room in derived))
+        with patch.object(rooms, "_suffix", return_value="abcdef12"):
+            derived = rooms.derive_rooms([person("emp-0001", "東京"), person("emp-0002", "大阪")])
+        self.assertEqual(2, len({room["id"] for room in derived}))
+        self.assertTrue(all(re.fullmatch(r"[a-z0-9-]{1,160}", room["id"]) for room in derived))
 
     def test_counts_reuse_snapshot_task_status(self):
         employees = [person("emp-0001", "Ops"), person("emp-0002", "Ops"), person("emp-0003", "Ops")]
