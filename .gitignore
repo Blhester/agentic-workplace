@@ -62,5 +62,6 @@ node_modules/
 /organization/workplace/**
 /assets/workplace/avatars/*
 !/assets/workplace/avatars/generic-*.svg
+/assets/workplace/generated/
 /qa/
 /artifacts/
